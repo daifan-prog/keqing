@@ -1,6 +1,6 @@
 {
   "updatedOn": "2026-12-06",
-  "fetchedAt": "2026-12-06T17:37:39.201Z",
+  "fetchedAt": "2026-12-06T23:02:29.918Z",
   "totalPlayers": 167720,
   "trackedRank": 1,
   "build": {
@@ -66,69 +66,69 @@
       },
       {
         "rank": 9,
-        "nickname": "Shinory",
-        "avgDmg": 585462,
-        "cv": 255.8
-      },
-      {
-        "rank": 10,
         "nickname": "˚ʚ라임ɞ˚",
         "avgDmg": 584660,
         "cv": 267.4
       },
       {
-        "rank": 11,
+        "rank": 10,
         "nickname": "Yuki",
         "avgDmg": 584617,
         "cv": 269
       },
       {
-        "rank": 12,
+        "rank": 11,
         "nickname": "まぐ",
         "avgDmg": 584253,
         "cv": 259.6
       },
       {
-        "rank": 13,
+        "rank": 12,
         "nickname": "霜羽真下",
         "avgDmg": 584244,
         "cv": 268.2
       },
       {
-        "rank": 14,
+        "rank": 13,
         "nickname": "龍吟夙帝煌",
         "avgDmg": 583664,
         "cv": 283
       },
       {
-        "rank": 15,
+        "rank": 14,
         "nickname": "keipisu",
         "avgDmg": 583634,
         "cv": 287.6
       },
       {
-        "rank": 16,
+        "rank": 15,
         "nickname": "青空夜空",
         "avgDmg": 583192,
         "cv": 269.7
       },
       {
-        "rank": 17,
+        "rank": 16,
         "nickname": "Tobit",
         "avgDmg": 582193,
         "cv": 260.5
       },
       {
-        "rank": 18,
+        "rank": 17,
         "nickname": "せと",
         "avgDmg": 581778,
         "cv": 265.9
       },
       {
-        "rank": 19,
+        "rank": 18,
         "nickname": "kazoo",
         "avgDmg": 581706,
         "cv": 274.4
+      },
+      {
+        "rank": 19,
+        "nickname": "Shinory",
+        "avgDmg": 581082,
+        "cv": 254.2
       },
       {
         "rank": 20,
@@ -372,69 +372,69 @@
         },
         {
           "rank": 9,
-          "nickname": "Shinory",
-          "avgDmg": 585462,
-          "cv": 255.8
-        },
-        {
-          "rank": 10,
           "nickname": "˚ʚ라임ɞ˚",
           "avgDmg": 584660,
           "cv": 267.4
         },
         {
-          "rank": 11,
+          "rank": 10,
           "nickname": "Yuki",
           "avgDmg": 584617,
           "cv": 269
         },
         {
-          "rank": 12,
+          "rank": 11,
           "nickname": "まぐ",
           "avgDmg": 584253,
           "cv": 259.6
         },
         {
-          "rank": 13,
+          "rank": 12,
           "nickname": "霜羽真下",
           "avgDmg": 584244,
           "cv": 268.2
         },
         {
-          "rank": 14,
+          "rank": 13,
           "nickname": "龍吟夙帝煌",
           "avgDmg": 583664,
           "cv": 283
         },
         {
-          "rank": 15,
+          "rank": 14,
           "nickname": "keipisu",
           "avgDmg": 583634,
           "cv": 287.6
         },
         {
-          "rank": 16,
+          "rank": 15,
           "nickname": "青空夜空",
           "avgDmg": 583192,
           "cv": 269.7
         },
         {
-          "rank": 17,
+          "rank": 16,
           "nickname": "Tobit",
           "avgDmg": 582193,
           "cv": 260.5
         },
         {
-          "rank": 18,
+          "rank": 17,
           "nickname": "せと",
           "avgDmg": 581778,
           "cv": 265.9
         },
         {
-          "rank": 19,
+          "rank": 18,
           "nickname": "kazoo",
           "avgDmg": 581706,
           "cv": 274.4
+        },
+        {
+          "rank": 19,
+          "nickname": "Shinory",
+          "avgDmg": 581082,
+          "cv": 254.2
         },
         {
           "rank": 20,
