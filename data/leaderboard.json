@@ -1,7 +1,7 @@
 {
   "updatedOn": "2026-12-09",
   "fetchedAt": "2026-12-09T23:51:08.697Z",
-  "totalPlayers": 167720,
+  "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
     "weapon": "Mistsplitter Reforged R5",
@@ -9159,7 +9159,7 @@
     {
       "date": "2026-12-09",
       "rank": 1,
-      "total": 167720,
+      "total": 170042,
       "note": "Auto-synced from akasha.cv"
     }
   ]
