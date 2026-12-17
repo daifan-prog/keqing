@@ -1,6 +1,6 @@
 {
   "updatedOn": "2026-12-17",
-  "fetchedAt": "2026-12-17T15:34:35.472Z",
+  "fetchedAt": "2026-12-17T20:53:49.006Z",
   "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
@@ -252,69 +252,69 @@
       },
       {
         "rank": 40,
+        "nickname": "所列哇多嘎那",
+        "avgDmg": 572232,
+        "cv": 258.1
+      },
+      {
+        "rank": 41,
         "nickname": "ロード",
         "avgDmg": 572192,
         "cv": 262.8
       },
       {
-        "rank": 41,
+        "rank": 42,
         "nickname": "星",
         "avgDmg": 572075,
         "cv": 284.6
       },
       {
-        "rank": 42,
+        "rank": 43,
         "nickname": "玉衡",
         "avgDmg": 571760,
         "cv": 286.1
       },
       {
-        "rank": 43,
+        "rank": 44,
         "nickname": "ハティ",
         "avgDmg": 571599,
         "cv": 280.6
       },
       {
-        "rank": 44,
+        "rank": 45,
         "nickname": "ShizuTempest",
         "avgDmg": 571420,
         "cv": 263.5
       },
       {
-        "rank": 45,
+        "rank": 46,
         "nickname": "雷華",
         "avgDmg": 571221,
         "cv": 265.1
       },
       {
-        "rank": 46,
+        "rank": 47,
         "nickname": "Tori",
         "avgDmg": 570954,
         "cv": 266.6
       },
       {
-        "rank": 47,
+        "rank": 48,
         "nickname": "Люмин",
         "avgDmg": 570742,
         "cv": 272.1
       },
       {
-        "rank": 48,
+        "rank": 49,
         "nickname": "Su",
         "avgDmg": 570277,
         "cv": 267.4
       },
       {
-        "rank": 49,
+        "rank": 50,
         "nickname": "ぼ",
         "avgDmg": 569940,
         "cv": 265.8
-      },
-      {
-        "rank": 50,
-        "nickname": "小鳥遊朔夜",
-        "avgDmg": 569718,
-        "cv": 272.1
       }
     ]
   },
@@ -558,69 +558,69 @@
         },
         {
           "rank": 40,
+          "nickname": "所列哇多嘎那",
+          "avgDmg": 572232,
+          "cv": 258.1
+        },
+        {
+          "rank": 41,
           "nickname": "ロード",
           "avgDmg": 572192,
           "cv": 262.8
         },
         {
-          "rank": 41,
+          "rank": 42,
           "nickname": "星",
           "avgDmg": 572075,
           "cv": 284.6
         },
         {
-          "rank": 42,
+          "rank": 43,
           "nickname": "玉衡",
           "avgDmg": 571760,
           "cv": 286.1
         },
         {
-          "rank": 43,
+          "rank": 44,
           "nickname": "ハティ",
           "avgDmg": 571599,
           "cv": 280.6
         },
         {
-          "rank": 44,
+          "rank": 45,
           "nickname": "ShizuTempest",
           "avgDmg": 571420,
           "cv": 263.5
         },
         {
-          "rank": 45,
+          "rank": 46,
           "nickname": "雷華",
           "avgDmg": 571221,
           "cv": 265.1
         },
         {
-          "rank": 46,
+          "rank": 47,
           "nickname": "Tori",
           "avgDmg": 570954,
           "cv": 266.6
         },
         {
-          "rank": 47,
+          "rank": 48,
           "nickname": "Люмин",
           "avgDmg": 570742,
           "cv": 272.1
         },
         {
-          "rank": 48,
+          "rank": 49,
           "nickname": "Su",
           "avgDmg": 570277,
           "cv": 267.4
         },
         {
-          "rank": 49,
+          "rank": 50,
           "nickname": "ぼ",
           "avgDmg": 569940,
           "cv": 265.8
-        },
-        {
-          "rank": 50,
-          "nickname": "小鳥遊朔夜",
-          "avgDmg": 569718,
-          "cv": 272.1
         }
       ]
     },
