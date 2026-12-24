@@ -1,6 +1,6 @@
 {
-  "updatedOn": "2026-12-23",
-  "fetchedAt": "2026-12-23T21:47:23.926Z",
+  "updatedOn": "2026-12-24",
+  "fetchedAt": "2026-12-24T16:04:42.707Z",
   "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
@@ -14,7 +14,7 @@
     "avgDmg": 601043
   },
   "top20": {
-    "updatedOn": "2026-12-23",
+    "updatedOn": "2026-12-24",
     "rows": [
       {
         "rank": 1,
@@ -11682,6 +11682,12 @@
     },
     {
       "date": "2026-12-23",
+      "rank": 1,
+      "total": 170042,
+      "note": "Auto-synced from akasha.cv"
+    },
+    {
+      "date": "2026-12-24",
       "rank": 1,
       "total": 170042,
       "note": "Auto-synced from akasha.cv"
