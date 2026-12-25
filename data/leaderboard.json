@@ -1,6 +1,6 @@
 {
   "updatedOn": "2026-12-25",
-  "fetchedAt": "2026-12-25T16:13:41.158Z",
+  "fetchedAt": "2026-12-25T21:47:59.728Z",
   "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
@@ -252,33 +252,33 @@
       },
       {
         "rank": 40,
+        "nickname": "诗晴Shiharu",
+        "avgDmg": 572410,
+        "cv": 286.1
+      },
+      {
+        "rank": 41,
         "nickname": "日日晴",
         "avgDmg": 572325,
         "cv": 276.8
       },
       {
-        "rank": 41,
+        "rank": 42,
         "nickname": "所列哇多嘎那",
         "avgDmg": 572232,
         "cv": 258.1
       },
       {
-        "rank": 42,
+        "rank": 43,
         "nickname": "ロード",
         "avgDmg": 572192,
         "cv": 262.8
       },
       {
-        "rank": 43,
+        "rank": 44,
         "nickname": "星",
         "avgDmg": 572075,
         "cv": 284.6
-      },
-      {
-        "rank": 44,
-        "nickname": "玉衡",
-        "avgDmg": 571760,
-        "cv": 286.1
       },
       {
         "rank": 45,
@@ -558,33 +558,33 @@
         },
         {
           "rank": 40,
+          "nickname": "诗晴Shiharu",
+          "avgDmg": 572410,
+          "cv": 286.1
+        },
+        {
+          "rank": 41,
           "nickname": "日日晴",
           "avgDmg": 572325,
           "cv": 276.8
         },
         {
-          "rank": 41,
+          "rank": 42,
           "nickname": "所列哇多嘎那",
           "avgDmg": 572232,
           "cv": 258.1
         },
         {
-          "rank": 42,
+          "rank": 43,
           "nickname": "ロード",
           "avgDmg": 572192,
           "cv": 262.8
         },
         {
-          "rank": 43,
+          "rank": 44,
           "nickname": "星",
           "avgDmg": 572075,
           "cv": 284.6
-        },
-        {
-          "rank": 44,
-          "nickname": "玉衡",
-          "avgDmg": 571760,
-          "cv": 286.1
         },
         {
           "rank": 45,
