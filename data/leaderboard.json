@@ -1,6 +1,6 @@
 {
   "updatedOn": "2026-12-30",
-  "fetchedAt": "2026-12-30T18:50:20.365Z",
+  "fetchedAt": "2026-12-30T22:38:09.182Z",
   "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
@@ -252,69 +252,69 @@
       },
       {
         "rank": 40,
+        "nickname": "Shelter",
+        "avgDmg": 573990,
+        "cv": 272.1
+      },
+      {
+        "rank": 41,
         "nickname": "Feing",
         "avgDmg": 573646,
         "cv": 263.5
       },
       {
-        "rank": 41,
+        "rank": 42,
         "nickname": "CyberHulk",
         "avgDmg": 573343,
         "cv": 270.5
       },
       {
-        "rank": 42,
+        "rank": 43,
         "nickname": "ちゃま",
         "avgDmg": 573093,
         "cv": 273.6
       },
       {
-        "rank": 43,
+        "rank": 44,
         "nickname": "诗晴Shiharu",
         "avgDmg": 572410,
         "cv": 286.1
       },
       {
-        "rank": 44,
+        "rank": 45,
         "nickname": "日日晴",
         "avgDmg": 572325,
         "cv": 276.8
       },
       {
-        "rank": 45,
+        "rank": 46,
         "nickname": "所列哇多嘎那",
         "avgDmg": 572232,
         "cv": 258.1
       },
       {
-        "rank": 46,
+        "rank": 47,
         "nickname": "ロード",
         "avgDmg": 572192,
         "cv": 262.8
       },
       {
-        "rank": 47,
+        "rank": 48,
         "nickname": "星",
         "avgDmg": 572075,
         "cv": 284.6
       },
       {
-        "rank": 48,
+        "rank": 49,
         "nickname": "ハティ",
         "avgDmg": 571599,
         "cv": 280.6
       },
       {
-        "rank": 49,
+        "rank": 50,
         "nickname": "ShizuTempest",
         "avgDmg": 571420,
         "cv": 263.5
-      },
-      {
-        "rank": 50,
-        "nickname": "雷華",
-        "avgDmg": 571221,
-        "cv": 265.1
       }
     ]
   },
@@ -558,69 +558,69 @@
         },
         {
           "rank": 40,
+          "nickname": "Shelter",
+          "avgDmg": 573990,
+          "cv": 272.1
+        },
+        {
+          "rank": 41,
           "nickname": "Feing",
           "avgDmg": 573646,
           "cv": 263.5
         },
         {
-          "rank": 41,
+          "rank": 42,
           "nickname": "CyberHulk",
           "avgDmg": 573343,
           "cv": 270.5
         },
         {
-          "rank": 42,
+          "rank": 43,
           "nickname": "ちゃま",
           "avgDmg": 573093,
           "cv": 273.6
         },
         {
-          "rank": 43,
+          "rank": 44,
           "nickname": "诗晴Shiharu",
           "avgDmg": 572410,
           "cv": 286.1
         },
         {
-          "rank": 44,
+          "rank": 45,
           "nickname": "日日晴",
           "avgDmg": 572325,
           "cv": 276.8
         },
         {
-          "rank": 45,
+          "rank": 46,
           "nickname": "所列哇多嘎那",
           "avgDmg": 572232,
           "cv": 258.1
         },
         {
-          "rank": 46,
+          "rank": 47,
           "nickname": "ロード",
           "avgDmg": 572192,
           "cv": 262.8
         },
         {
-          "rank": 47,
+          "rank": 48,
           "nickname": "星",
           "avgDmg": 572075,
           "cv": 284.6
         },
         {
-          "rank": 48,
+          "rank": 49,
           "nickname": "ハティ",
           "avgDmg": 571599,
           "cv": 280.6
         },
         {
-          "rank": 49,
+          "rank": 50,
           "nickname": "ShizuTempest",
           "avgDmg": 571420,
           "cv": 263.5
-        },
-        {
-          "rank": 50,
-          "nickname": "雷華",
-          "avgDmg": 571221,
-          "cv": 265.1
         }
       ]
     },
