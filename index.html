@@ -2083,7 +2083,7 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
               </div>
               {(() => {
                 const me = currentTop50?.rows?.find((r) => r.nickname === myNickname) || {};
-                const myCv = myBuild ? (parseFloat(myBuild.critRate) || 0) * 2 + (parseFloat(myBuild.critDmg) || 0) : me.cv;
+                const myCv = me.cv ?? (myBuild ? (parseFloat(myBuild.critRate) || 0) * 2 + (parseFloat(myBuild.critDmg) || 0) : null);
                 const comparisons = [
                   compareStat("Avg DMG", me.avgDmg, selectedRival.avgDmg, ""),
                   compareStat("CV", myCv?.toFixed(1), selectedRival.cv?.toFixed(1), ""),
