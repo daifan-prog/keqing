@@ -221,6 +221,7 @@ function RankTracker() {
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [checkinLogOpen, setCheckinLogOpen] = useState(false);
   const [snapshotHistoryOpen, setSnapshotHistoryOpen] = useState(false);
+  const [previousYearsOpen, setPreviousYearsOpen] = useState(false);
 
   useEffect(() => {
     const savedCheckins = loadJSON(CHECKINS_KEY, null);
@@ -624,6 +625,117 @@ function RankTracker() {
 
     return { ytdPercent, yearPercent, daysAtRank1YTD, daysElapsedYTD, daysLeftInYear, daysInYear, currentYear, totalDaysAtRank1, daysSinceAnchor, currentRank, currentStreak, chartPoints, maxRank, lastKnownTotal, percentile };
   }, [sorted, autoSync]);
+
+  // Compute per-year summaries for all completed years
+  const yearlyStats = useMemo(() => {
+    const today = todayIso();
+    const todayIdx = toIdx(today);
+    const currentYear = Number(today.slice(0, 4));
+    const anchorYear = Number(sorted[0].date.slice(0, 4));
+
+    // Build intervals from sorted check-ins (same logic as stats)
+    const intervals = sorted.map((c, i) => {
+      const start = toIdx(c.date);
+      const end = i + 1 < sorted.length ? toIdx(sorted[i + 1].date) - 1 : todayIdx;
+      return { start, end: Math.max(start, end), rank: c.rank };
+    });
+
+    const overlapAtRank1 = (rs, re) =>
+      intervals.reduce((sum, iv) => {
+        if (iv.rank !== 1) return sum;
+        const s = Math.max(iv.start, rs);
+        const e = Math.min(iv.end, re);
+        return sum + Math.max(0, e - s + 1);
+      }, 0);
+
+    const years = [];
+    for (let yr = anchorYear; yr < currentYear; yr++) {
+      const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || yr % 400 === 0;
+      const daysInYr = isLeap ? 366 : 365;
+      const yrStartIdx = toIdx(`${yr}-01-01`);
+      const yrEndIdx = toIdx(`${yr}-12-31`);
+
+      // Only count from anchor date if year is the anchor year
+      const effectiveStart = yr === anchorYear ? toIdx(sorted[0].date) : yrStartIdx;
+      const daysTracked = yrEndIdx - effectiveStart + 1;
+      const daysAtRank1 = overlapAtRank1(effectiveStart, yrEndIdx);
+      const pct = daysTracked > 0 ? (daysAtRank1 / daysTracked) * 100 : 0;
+      const fullYearPct = (daysAtRank1 / daysInYr) * 100;
+
+      // Count check-ins logged that year
+      const checkinsInYear = sorted.filter((c) => c.date.startsWith(`${yr}`)).length;
+
+      // Find best and worst rank that year
+      const ranksThisYear = sorted
+        .filter((c) => c.date.startsWith(`${yr}`))
+        .map((c) => c.rank);
+      const bestRank = ranksThisYear.length > 0 ? Math.min(...ranksThisYear) : null;
+      const worstRank = ranksThisYear.length > 0 ? Math.max(...ranksThisYear) : null;
+
+      // Compute longest streak at rank 1 within this year
+      let longestStreak = 0;
+      for (const iv of intervals) {
+        if (iv.rank !== 1) continue;
+        const s = Math.max(iv.start, effectiveStart);
+        const e = Math.min(iv.end, yrEndIdx);
+        if (e >= s) {
+          const len = e - s + 1;
+          if (len > longestStreak) longestStreak = len;
+        }
+      }
+
+      // Build chart points for this year's rank history
+      const yearChartPoints = [];
+      // Add effective start point
+      const startCheckin = sorted.find((c) => toIdx(c.date) >= effectiveStart);
+      if (startCheckin) {
+        // Find what rank was active at the effective start
+        let rankAtStart = 1;
+        for (const iv of intervals) {
+          if (iv.start <= effectiveStart && iv.end >= effectiveStart) {
+            rankAtStart = iv.rank;
+            break;
+          }
+        }
+        const effStartIso = yr === anchorYear ? sorted[0].date : `${yr}-01-01`;
+        yearChartPoints.push({ date: effStartIso, rank: rankAtStart });
+      }
+      // Add all check-ins within the year
+      for (const c of sorted) {
+        if (c.date.startsWith(`${yr}`) && toIdx(c.date) >= effectiveStart) {
+          yearChartPoints.push({ date: c.date, rank: c.rank });
+        }
+      }
+      // Add year-end point
+      const lastInYear = [...sorted].reverse().find((c) => c.date.startsWith(`${yr}`));
+      if (lastInYear && lastInYear.date !== `${yr}-12-31`) {
+        yearChartPoints.push({ date: `${yr}-12-31`, rank: lastInYear.rank });
+      }
+      const yearMaxRank = Math.max(4, ...yearChartPoints.map((p) => p.rank));
+
+      // Days not at rank 1
+      const daysNotAtRank1 = daysTracked - daysAtRank1;
+
+      years.push({
+        year: yr,
+        daysInYear: daysInYr,
+        daysTracked,
+        daysAtRank1,
+        daysNotAtRank1,
+        pctTracked: pct,
+        pctFullYear: fullYearPct,
+        checkins: checkinsInYear,
+        bestRank,
+        worstRank,
+        longestStreak,
+        chartPoints: yearChartPoints,
+        maxRank: yearMaxRank,
+        isAnchorYear: yr === anchorYear,
+        anchorDate: yr === anchorYear ? sorted[0].date : null,
+      });
+    }
+    return years.reverse(); // most recent first
+  }, [sorted]);
 
   const playerHistory = useMemo(() => {
     if (!selectedPlayer || !top20History || top20History.length === 0) return [];
@@ -1063,6 +1175,132 @@ function RankTracker() {
             ))}
           </div>
           )}        </div>
+
+        {yearlyStats.length > 0 && (
+        <div style={styles.panel}>
+          <button onClick={() => setPreviousYearsOpen(!previousYearsOpen)} style={styles.collapseHeader}>
+            <span style={{ ...styles.panelTitle, marginBottom: 0 }}>Previous years</span>
+            <span style={styles.collapseRight}>
+              <span style={styles.collapseCount}>{yearlyStats.length} {yearlyStats.length === 1 ? "year" : "years"}</span>
+              <span style={styles.collapseChevron(previousYearsOpen)}>▾</span>
+            </span>
+          </button>
+          {previousYearsOpen && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 8 }}>
+            {yearlyStats.map((yr) => (
+              <div key={yr.year} style={styles.previousYearCard}>
+                <div style={styles.previousYearHeader}>
+                  <span style={styles.previousYearTitle}>{yr.year}</span>
+                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    {yr.bestRank === 1 && yr.pctTracked === 100 && (
+                      <span style={styles.previousYearBadge}>💯 Perfect</span>
+                    )}
+                    {yr.bestRank === 1 && yr.pctTracked >= 99 && yr.pctTracked < 100 && (
+                      <span style={{ ...styles.previousYearBadge, background: "rgba(242,193,78,0.15)", color: "#f2c14e" }}>🏆 {yr.pctTracked.toFixed(1)}%</span>
+                    )}
+                    {yr.isAnchorYear && (
+                      <span style={{ ...styles.previousYearBadge, background: "rgba(201,182,255,0.12)", color: "#c9b6ff" }}>Since {fmtShort(yr.anchorDate)}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Streak ring + year progress ring side by side */}
+                <div style={{ display: "flex", justifyContent: "center", gap: 32, marginBottom: 12 }}>
+                  <div style={{ textAlign: "center" }}>
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="38" fill="none" stroke="#2a2246" strokeWidth="7" />
+                      <circle
+                        cx="50" cy="50" r="38" fill="none" stroke="url(#goldGrad)" strokeWidth="7"
+                        strokeDasharray={2 * Math.PI * 38}
+                        strokeDashoffset={2 * Math.PI * 38 * (1 - Math.min(100, yr.pctTracked) / 100)}
+                        strokeLinecap="round" transform="rotate(-90 50 50)"
+                      />
+                      <foreignObject x="10" y="26" width="80" height="48">
+                        <div style={{ textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
+                          <div style={{ fontSize: 22, fontWeight: 700, color: "#f2c14e", lineHeight: 1 }}>
+                            {yr.pctTracked.toFixed(1)}%
+                          </div>
+                          <div style={{ fontSize: 8, letterSpacing: 0.8, color: "#9a90b8", marginTop: 3 }}>AT RANK 1</div>
+                        </div>
+                      </foreignObject>
+                    </svg>
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="38" fill="none" stroke="#2a2246" strokeWidth="7" />
+                      <circle
+                        cx="50" cy="50" r="38" fill="none" stroke="#c9b6ff" strokeWidth="7"
+                        strokeDasharray={2 * Math.PI * 38}
+                        strokeDashoffset={2 * Math.PI * 38 * (1 - yr.longestStreak / yr.daysTracked)}
+                        strokeLinecap="round" transform="rotate(-90 50 50)"
+                      />
+                      <foreignObject x="10" y="26" width="80" height="48">
+                        <div style={{ textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
+                          <div style={{ fontSize: 22, fontWeight: 700, color: "#c9b6ff", lineHeight: 1 }}>
+                            {yr.longestStreak}
+                          </div>
+                          <div style={{ fontSize: 8, letterSpacing: 0.8, color: "#9a90b8", marginTop: 3 }}>BEST STREAK</div>
+                        </div>
+                      </foreignObject>
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Stat cards grid — mirrors current year */}
+                <div style={styles.previousYearStats}>
+                  <StatCard
+                    label={`% of ${yr.year} at Rank 1`}
+                    value={`${yr.pctTracked.toFixed(2)}%`}
+                    sub={`${yr.daysAtRank1} of ${yr.daysTracked} ${yr.isAnchorYear ? "tracked" : ""} days`}
+                    accent
+                  />
+                  <StatCard
+                    label="Days at Rank 1"
+                    value={yr.daysAtRank1}
+                    sub={`out of ${yr.daysInYear} days in ${yr.year}`}
+                  />
+                  <StatCard
+                    label="Longest streak"
+                    value={`${yr.longestStreak} days`}
+                    sub="consecutive days at #1"
+                  />
+                  <StatCard
+                    label="Days not at #1"
+                    value={yr.daysNotAtRank1}
+                    sub={yr.daysNotAtRank1 === 0 ? "perfect year!" : `${yr.daysTracked} days tracked`}
+                  />
+                  <StatCard
+                    label="Check-ins logged"
+                    value={yr.checkins}
+                    sub={`manual + auto entries in ${yr.year}`}
+                  />
+                  {yr.worstRank !== null && (
+                    <StatCard
+                      label="Rank range"
+                      value={yr.bestRank === yr.worstRank ? `#${yr.bestRank}` : `#${yr.bestRank} – #${yr.worstRank}`}
+                      sub={yr.bestRank === yr.worstRank ? `held #${yr.bestRank} all year` : "best to worst recorded"}
+                    />
+                  )}
+                </div>
+
+                {/* Rank history chart for the year */}
+                {yr.chartPoints.length > 1 && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ fontSize: 12, color: "#9a90b8", marginBottom: 6, fontFamily: "'Inter',sans-serif" }}>Rank history</div>
+                    <RankChart points={yr.chartPoints} maxRank={yr.maxRank} />
+                  </div>
+                )}
+
+                {/* Year progress bar */}
+                <div style={{ ...styles.previousYearBarBg, marginTop: 10 }}>
+                  <div style={{ ...styles.previousYearBarFill, width: `${Math.min(100, yr.isAnchorYear ? (yr.daysAtRank1 / yr.daysTracked) * 100 : yr.pctFullYear)}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          )}
+        </div>
+        )}
         </>
         )}
 
@@ -1525,6 +1763,35 @@ const styles = {
     transform: open ? "rotate(180deg)" : "rotate(0deg)",
     transition: "transform 0.15s ease",
   }),
+  previousYearCard: {
+    background: "rgba(30,24,56,0.6)", border: "1px solid #2a2246", borderRadius: 12,
+    padding: "14px 16px",
+  },
+  previousYearHeader: {
+    display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10,
+  },
+  previousYearTitle: {
+    fontSize: 20, fontWeight: 700, color: "#e8dff6",
+    fontFamily: "'Rajdhani',sans-serif", letterSpacing: 1,
+  },
+  previousYearBadge: {
+    fontSize: 11, fontWeight: 600, color: "#4ade80",
+    background: "rgba(74,222,128,0.12)", borderRadius: 20,
+    padding: "3px 10px", letterSpacing: 0.5,
+  },
+  previousYearStats: {
+    display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12,
+  },
+  previousYearRankRange: {
+    fontSize: 12, color: "#9a90b8", marginBottom: 8,
+  },
+  previousYearBarBg: {
+    height: 6, background: "#1e1838", borderRadius: 3, overflow: "hidden",
+  },
+  previousYearBarFill: {
+    height: "100%", borderRadius: 3,
+    background: "linear-gradient(90deg, #f2c14e, #f29e4e)",
+  },
   buildHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   iconBtn: {
     background: "none", border: "1px solid #362a5c", borderRadius: 6, color: "#9a90b8",
