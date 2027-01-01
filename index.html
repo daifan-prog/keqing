@@ -1234,7 +1234,7 @@ function RankTracker() {
         {top20History.length >= 2 && (
         <div style={styles.panel}>
           <div style={styles.panelTitle}>Rival tracker</div>
-          <RivalTracker history={top20History} myNickname="GH" />
+          <RivalTracker history={top20History} myNickname="GH" myBuild={build} currentTop50={top20} />
         </div>
         )}
 
@@ -1811,134 +1811,280 @@ function BuildProgressionChart({ history }) {
   );
 }
 
-function RivalTracker({ history, myNickname }) {
-  // Track the gap between GH and the closest rivals (#2, #3) over time
+function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
+  const [selectedRival, setSelectedRival] = useState(null);
+  const [compareMode, setCompareMode] = useState(false);
+
   const rivalData = useMemo(() => {
-    if (!history || history.length < 2) return { rivals: [], gapHistory: [] };
+    if (!history || history.length === 0) return { rivals: [], gapHistory: [] };
 
-    // Find the most frequent #2 and #3 players across all snapshots
-    const playerRanks = {};
-    for (const snapshot of history) {
-      for (const row of snapshot.rows) {
-        if (row.nickname === myNickname) continue;
-        if (!playerRanks[row.nickname]) playerRanks[row.nickname] = [];
-        playerRanks[row.nickname].push({ date: snapshot.updatedOn, rank: row.rank, avgDmg: row.avgDmg, cv: row.cv });
-      }
-    }
-
-    // Build gap history — for each snapshot, track GH's avgDmg vs #2 and #3
-    const gapHistory = [];
+    // Use most recent snapshot (or currentTop50 if newer) for current rivals
     const sortedSnapshots = history.slice().sort((a, b) => (a.updatedOn < b.updatedOn ? -1 : 1));
-    for (const snapshot of sortedSnapshots) {
-      const me = snapshot.rows.find((r) => r.nickname === myNickname);
-      if (!me) continue;
-      const r2 = snapshot.rows.find((r) => r.rank === 2);
-      const r3 = snapshot.rows.find((r) => r.rank === 3);
-      gapHistory.push({
-        date: snapshot.updatedOn,
-        myDmg: me.avgDmg,
-        gap2: r2 ? me.avgDmg - r2.avgDmg : null,
-        gap3: r3 ? me.avgDmg - r3.avgDmg : null,
-        name2: r2?.nickname || null,
-        name3: r3?.nickname || null,
+    const latest = currentTop50 && currentTop50.rows?.length > 0 ? currentTop50 : sortedSnapshots[sortedSnapshots.length - 1];
+    if (!latest) return { rivals: [], gapHistory: [] };
+
+    const me = latest.rows.find((r) => r.nickname === myNickname);
+    if (!me) return { rivals: [], gapHistory: [] };
+
+    // Get 5 closest rivals by avgDmg (ranks 2-6 essentially)
+    const rivals = latest.rows
+      .filter((r) => r.nickname !== myNickname && r.avgDmg != null)
+      .sort((a, b) => b.avgDmg - a.avgDmg)
+      .slice(0, 5)
+      .map((r) => ({
+        ...r,
+        gap: me.avgDmg - r.avgDmg,
+        // Get their history across snapshots
+        history: sortedSnapshots.map((snap) => {
+          const row = snap.rows.find((sr) => sr.nickname === r.nickname);
+          const meSnap = snap.rows.find((sr) => sr.nickname === myNickname);
+          return row && meSnap ? { date: snap.updatedOn, rank: row.rank, avgDmg: row.avgDmg, cv: row.cv, gap: meSnap.avgDmg - row.avgDmg } : null;
+        }).filter(Boolean),
+      }));
+
+    // Build gap history for chart — track gaps to top 5 rivals
+    const RIVAL_COLORS = ["#f87171", "#fb923c", "#fbbf24", "#34d399", "#60a5fa"];
+    const gapHistory = sortedSnapshots.map((snap) => {
+      const meSnap = snap.rows.find((r) => r.nickname === myNickname);
+      if (!meSnap) return null;
+      const entry = { date: snap.updatedOn };
+      rivals.forEach((rival, i) => {
+        const row = snap.rows.find((r) => r.nickname === rival.nickname);
+        entry[`gap${i}`] = row ? meSnap.avgDmg - row.avgDmg : null;
       });
-    }
+      return entry;
+    }).filter(Boolean);
 
-    // Current rivals (from most recent snapshot)
-    const latest = sortedSnapshots[sortedSnapshots.length - 1];
-    const currentR2 = latest?.rows.find((r) => r.rank === 2);
-    const currentR3 = latest?.rows.find((r) => r.rank === 3);
-    const rivals = [];
-    if (currentR2) rivals.push({ ...currentR2, label: "#2" });
-    if (currentR3) rivals.push({ ...currentR3, label: "#3" });
+    return { rivals, gapHistory, colors: RIVAL_COLORS };
+  }, [history, myNickname, currentTop50]);
 
-    return { rivals, gapHistory };
-  }, [history, myNickname]);
+  if (rivalData.rivals.length === 0) return null;
 
-  if (rivalData.gapHistory.length < 2) return null;
+  const { rivals, gapHistory, colors } = rivalData;
 
-  const gh = rivalData.gapHistory;
+  // Gap chart
+  const gh = gapHistory;
   const W = 640, H = 180, padL = 50, padR = 16, padT = 16, padB = 28;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
 
-  const allGaps = gh.flatMap((g) => [g.gap2, g.gap3].filter((v) => v != null));
-  const maxGap = Math.max(...allGaps, 100);
-  const minGap = Math.min(...allGaps, 0);
+  const allGaps = gh.flatMap((g) => rivals.map((_, i) => g[`gap${i}`]).filter((v) => v != null));
+  const maxGap = allGaps.length > 0 ? Math.max(...allGaps, 100) : 100;
+  const minGap = allGaps.length > 0 ? Math.min(...allGaps, 0) : 0;
   const gapRange = maxGap - minGap || 1;
 
-  const x = (i) => padL + (gh.length <= 1 ? innerW / 2 : (innerW * i) / (gh.length - 1));
-  const y = (v) => padT + innerH - ((v - minGap) / gapRange) * innerH;
+  const chartX = (i) => padL + (gh.length <= 1 ? innerW / 2 : (innerW * i) / (gh.length - 1));
+  const chartY = (v) => padT + innerH - ((v - minGap) / gapRange) * innerH;
+  const labelStep = Math.max(1, Math.ceil(gh.length / 6));
 
-  let path2 = "", path3 = "";
-  let first2 = true, first3 = true;
-  gh.forEach((g, i) => {
-    if (g.gap2 != null) { path2 += (first2 ? "M " : " L ") + x(i) + " " + y(g.gap2); first2 = false; }
-    if (g.gap3 != null) { path3 += (first3 ? "M " : " L ") + x(i) + " " + y(g.gap3); first3 = false; }
+  // Build paths for each rival
+  const paths = rivals.map((_, ri) => {
+    let path = "";
+    let first = true;
+    gh.forEach((g, i) => {
+      if (g[`gap${ri}`] != null) {
+        path += (first ? "M " : " L ") + chartX(i) + " " + chartY(g[`gap${ri}`]);
+        first = false;
+      }
+    });
+    return path;
   });
 
-  const labelStep = Math.max(1, Math.ceil(gh.length / 6));
-  const latestGap2 = gh[gh.length - 1]?.gap2;
-  const latestGap3 = gh[gh.length - 1]?.gap3;
+  // Comparison helper
+  const compareStat = (label, myVal, theirVal, unit, higherIsBetter = true) => {
+    const myNum = parseFloat(myVal) || 0;
+    const theirNum = parseFloat(theirVal) || 0;
+    const diff = myNum - theirNum;
+    const winning = higherIsBetter ? diff > 0 : diff < 0;
+    return { label, myVal: myVal ?? "—", theirVal: theirVal ?? "—", diff, winning, unit };
+  };
 
   return (
     <div>
-      {/* Current rival cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
-        {rivalData.rivals.map((r) => (
-          <div key={r.nickname} style={{
-            background: "rgba(20,16,42,0.6)", border: "1px solid #2a2246", borderRadius: 10,
-            padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center",
-          }}>
-            <div>
-              <div style={{ fontSize: 11, color: "#6b6289", letterSpacing: 0.5 }}>{r.label} — CLOSEST RIVAL</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif", marginTop: 2 }}>{r.nickname}</div>
-            </div>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#4ade80", fontFamily: "'Rajdhani',sans-serif" }}>
-                +{(rivalData.gapHistory[rivalData.gapHistory.length - 1]?.[r.label === "#2" ? "gap2" : "gap3"] || 0).toLocaleString()}
+      {/* 5 rival cards */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 14 }}>
+        {rivals.map((r, i) => (
+          <button
+            key={r.nickname}
+            onClick={() => { setSelectedRival(selectedRival?.nickname === r.nickname ? null : r); setCompareMode(false); }}
+            style={{
+              background: selectedRival?.nickname === r.nickname ? "rgba(139,92,246,0.15)" : "rgba(20,16,42,0.6)",
+              border: selectedRival?.nickname === r.nickname ? "1px solid #8b5cf6" : "1px solid #2a2246",
+              borderRadius: 10, padding: "8px 14px", cursor: "pointer", textAlign: "left",
+              display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%",
+              transition: "all 0.15s ease",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ width: 8, height: 8, borderRadius: 4, background: colors[i], flexShrink: 0 }} />
+              <div>
+                <div style={{ fontSize: 10, color: "#6b6289", letterSpacing: 0.5 }}>#{r.rank}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{r.nickname}</div>
               </div>
-              <div style={{ fontSize: 10, color: "#6b6289" }}>avg DMG lead</div>
             </div>
-          </div>
+            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 12, color: "#9a90b8" }}>{r.avgDmg?.toLocaleString() || "—"}</div>
+                <div style={{ fontSize: 9, color: "#6b6289" }}>avg DMG</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 12, color: "#9a90b8" }}>{r.cv?.toFixed(1) || "—"}</div>
+                <div style={{ fontSize: 9, color: "#6b6289" }}>CV</div>
+              </div>
+              <div style={{ textAlign: "right", minWidth: 60 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: r.gap > 0 ? "#4ade80" : "#f87171", fontFamily: "'Rajdhani',sans-serif" }}>
+                  {r.gap > 0 ? "+" : ""}{r.gap?.toLocaleString() || "—"}
+                </div>
+                <div style={{ fontSize: 9, color: "#6b6289" }}>gap</div>
+              </div>
+            </div>
+          </button>
         ))}
       </div>
 
+      {/* Selected rival detail + compare */}
+      {selectedRival && (
+        <div style={{
+          background: "rgba(20,16,42,0.6)", border: "1px solid #2a2246", borderRadius: 12,
+          padding: 16, marginBottom: 14,
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>
+              {selectedRival.nickname} — #{selectedRival.rank}
+            </div>
+            <button
+              onClick={() => setCompareMode(!compareMode)}
+              style={{
+                ...styles.button,
+                fontSize: 11, padding: "4px 12px",
+                background: compareMode ? "rgba(139,92,246,0.3)" : "rgba(30,24,56,0.6)",
+                border: compareMode ? "1px solid #8b5cf6" : "1px solid #362a5c",
+              }}
+            >
+              {compareMode ? "Hide comparison" : "⚔️ Compare with my Keqing"}
+            </button>
+          </div>
+
+          {!compareMode ? (
+            /* Rival stats only */
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#c9b6ff", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.avgDmg?.toLocaleString() || "—"}</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>Avg DMG</div>
+              </div>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#c9b6ff", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.cv?.toFixed(1) || "—"}</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>CV</div>
+              </div>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: selectedRival.gap > 0 ? "#4ade80" : "#f87171", fontFamily: "'Rajdhani',sans-serif" }}>
+                  {selectedRival.gap > 0 ? "+" : ""}{selectedRival.gap?.toLocaleString()}
+                </div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>DMG gap</div>
+              </div>
+            </div>
+          ) : (
+            /* Side-by-side comparison */
+            <div>
+              {/* Header row */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 80px 60px", gap: 4, marginBottom: 6, padding: "0 4px" }}>
+                <div style={{ fontSize: 9, color: "#6b6289", letterSpacing: 0.5 }}>STAT</div>
+                <div style={{ fontSize: 9, color: "#f2c14e", letterSpacing: 0.5, textAlign: "center" }}>GH</div>
+                <div style={{ fontSize: 9, color: "#c9b6ff", letterSpacing: 0.5, textAlign: "center" }}>{selectedRival.nickname}</div>
+                <div style={{ fontSize: 9, color: "#6b6289", letterSpacing: 0.5, textAlign: "center" }}>DIFF</div>
+              </div>
+              {(() => {
+                const me = currentTop50?.rows?.find((r) => r.nickname === myNickname) || {};
+                const myCv = myBuild ? (parseFloat(myBuild.critRate) || 0) * 2 + (parseFloat(myBuild.critDmg) || 0) : me.cv;
+                const comparisons = [
+                  compareStat("Avg DMG", me.avgDmg, selectedRival.avgDmg, ""),
+                  compareStat("CV", myCv?.toFixed(1), selectedRival.cv?.toFixed(1), ""),
+                  ...(myBuild ? [
+                    compareStat("Crit Rate", myBuild.critRate, null, "%"),
+                    compareStat("Crit DMG", myBuild.critDmg, null, "%"),
+                    compareStat("ATK", myBuild.atk, null, ""),
+                  ] : []),
+                ];
+                return comparisons.map((c) => (
+                  <div key={c.label} style={{
+                    display: "grid", gridTemplateColumns: "1fr 80px 80px 60px", gap: 4,
+                    padding: "6px 4px", borderBottom: "1px solid #1e1838", alignItems: "center",
+                  }}>
+                    <div style={{ fontSize: 12, color: "#9a90b8" }}>{c.label}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#f2c14e", textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
+                      {typeof c.myVal === "number" ? c.myVal.toLocaleString() : c.myVal}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#c9b6ff", textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
+                      {typeof c.theirVal === "number" ? c.theirVal.toLocaleString() : c.theirVal}
+                    </div>
+                    <div style={{
+                      fontSize: 12, fontWeight: 600, textAlign: "center", fontFamily: "'Rajdhani',sans-serif",
+                      color: c.theirVal === "—" ? "#6b6289" : c.winning ? "#4ade80" : c.diff === 0 ? "#9a90b8" : "#f87171",
+                    }}>
+                      {c.theirVal === "—" ? "—" : c.diff === 0 ? "=" : (c.diff > 0 ? "+" : "") + (typeof c.diff === "number" ? (Math.abs(c.diff) >= 1000 ? c.diff.toLocaleString() : c.diff.toFixed(1)) : c.diff)}
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          )}
+
+          {/* Rival's rank history across snapshots */}
+          {selectedRival.history.length > 1 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 11, color: "#6b6289", marginBottom: 4, letterSpacing: 0.5 }}>RANK HISTORY</div>
+              <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
+                {selectedRival.history.slice(-10).map((h) => (
+                  <div key={h.date} style={{
+                    background: "rgba(14,11,31,0.6)", borderRadius: 6, padding: "4px 8px", textAlign: "center",
+                    minWidth: 56, flexShrink: 0,
+                  }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: h.rank <= 3 ? "#f2c14e" : "#9a90b8", fontFamily: "'Rajdhani',sans-serif" }}>#{h.rank}</div>
+                    <div style={{ fontSize: 9, color: "#6b6289" }}>{fmtShort(h.date)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Gap chart */}
-      <div style={{ fontSize: 12, color: "#9a90b8", marginBottom: 4, fontFamily: "'Inter',sans-serif" }}>DMG lead over time</div>
-      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: "block" }}>
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <line key={f} x1={padL} y1={padT + innerH * (1 - f)} x2={W - padR} y2={padT + innerH * (1 - f)}
-            stroke="#2a2246" strokeWidth="1" strokeDasharray="2 3" />
-        ))}
-        {path2 && <path d={path2} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinejoin="round" />}
-        {path3 && <path d={path3} fill="none" stroke="#fb923c" strokeWidth="2.5" strokeLinejoin="round" />}
-        {gh.map((g, i) => g.gap2 != null && (
-          <circle key={`g2-${i}`} cx={x(i)} cy={y(g.gap2)} r={3} fill="#f87171" stroke="#0e0b1f" strokeWidth="1.5" />
-        ))}
-        {gh.map((g, i) => g.gap3 != null && (
-          <circle key={`g3-${i}`} cx={x(i)} cy={y(g.gap3)} r={3} fill="#fb923c" stroke="#0e0b1f" strokeWidth="1.5" />
-        ))}
-        {/* Left axis */}
-        <text x={padL - 4} y={padT + 4} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{maxGap.toLocaleString()}</text>
-        <text x={padL - 4} y={padT + innerH + 2} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{minGap.toLocaleString()}</text>
-        {/* Date labels */}
-        {gh.map((g, i) => (
-          (i % labelStep === 0 || i === gh.length - 1) && (
-            <text key={g.date} x={x(i)} y={H - 6} fontSize="10" fill="#6b6289" textAnchor="middle" fontFamily="Inter">
-              {fmtShort(g.date)}
-            </text>
-          )
-        ))}
-      </svg>
-      <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 6 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#f87171" }}>
-          <div style={{ width: 14, height: 3, background: "#f87171", borderRadius: 2 }} /> vs #2
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#fb923c" }}>
-          <div style={{ width: 14, height: 3, background: "#fb923c", borderRadius: 2 }} /> vs #3
-        </div>
-      </div>
+      {gh.length >= 2 && (
+        <>
+          <div style={{ fontSize: 12, color: "#9a90b8", marginBottom: 4, fontFamily: "'Inter',sans-serif" }}>DMG lead over time</div>
+          <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: "block" }}>
+            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+              <line key={f} x1={padL} y1={padT + innerH * (1 - f)} x2={W - padR} y2={padT + innerH * (1 - f)}
+                stroke="#2a2246" strokeWidth="1" strokeDasharray="2 3" />
+            ))}
+            {paths.map((p, i) => p && (
+              <path key={`path-${i}`} d={p} fill="none" stroke={colors[i]} strokeWidth="2" strokeLinejoin="round" opacity={selectedRival ? (selectedRival.nickname === rivals[i]?.nickname ? 1 : 0.2) : 0.8} />
+            ))}
+            {rivals.map((rival, ri) => gh.map((g, gi) => g[`gap${ri}`] != null && (
+              <circle key={`c-${ri}-${gi}`} cx={chartX(gi)} cy={chartY(g[`gap${ri}`])} r={2.5}
+                fill={colors[ri]} stroke="#0e0b1f" strokeWidth="1"
+                opacity={selectedRival ? (selectedRival.nickname === rival.nickname ? 1 : 0.15) : 0.8} />
+            )))}
+            <text x={padL - 4} y={padT + 4} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{maxGap.toLocaleString()}</text>
+            <text x={padL - 4} y={padT + innerH + 2} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{minGap.toLocaleString()}</text>
+            {gh.map((g, i) => (
+              (i % labelStep === 0 || i === gh.length - 1) && (
+                <text key={g.date} x={chartX(i)} y={H - 6} fontSize="10" fill="#6b6289" textAnchor="middle" fontFamily="Inter">
+                  {fmtShort(g.date)}
+                </text>
+              )
+            ))}
+          </svg>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 6 }}>
+            {rivals.map((r, i) => (
+              <div key={r.nickname} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, color: colors[i], opacity: selectedRival ? (selectedRival.nickname === r.nickname ? 1 : 0.4) : 1 }}>
+                <div style={{ width: 10, height: 3, background: colors[i], borderRadius: 2 }} /> #{r.rank} {r.nickname}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
