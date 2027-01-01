@@ -133,12 +133,14 @@ async function main() {
   let previousHistory = [];
   let previousCheckins = [{ date: "2026-02-02", rank: 1, total: null, note: "First reached Rank 1" }];
   let previousTotalPlayers = null;
+  let previousBuildHistory = [];
   try {
     const existingRaw = await fs.readFile("data/leaderboard.json", "utf8");
     const existing = JSON.parse(existingRaw);
     if (Array.isArray(existing.top20History)) previousHistory = existing.top20History;
     if (Array.isArray(existing.checkins) && existing.checkins.length > 0) previousCheckins = existing.checkins;
     if (existing.totalPlayers != null) previousTotalPlayers = existing.totalPlayers;
+    if (Array.isArray(existing.buildHistory)) previousBuildHistory = existing.buildHistory;
   } catch (err) {
     console.log("No existing data/leaderboard.json to read from (first run) — starting fresh.");
   }
@@ -196,6 +198,27 @@ async function main() {
     }
   }
 
+  // maintain build history — add today's build if stats changed
+  let buildHistory = previousBuildHistory;
+  if (build) {
+    const lastBuild = previousBuildHistory[previousBuildHistory.length - 1];
+    const buildChanged = !lastBuild ||
+      lastBuild.critRate !== build.critRate ||
+      lastBuild.critDmg !== build.critDmg ||
+      lastBuild.avgDmg !== build.avgDmg ||
+      lastBuild.atk !== build.atk;
+    if (buildChanged) {
+      const entry = { date: today, ...build };
+      buildHistory = previousBuildHistory
+        .filter((e) => e.date !== today)
+        .concat([entry])
+        .sort((a, b) => (a.date < b.date ? -1 : 1));
+      console.log(`Build stats changed — added build history entry for ${today}`);
+    } else {
+      console.log(`Build stats unchanged — not adding build history entry.`);
+    }
+  }
+
   const output = {
     updatedOn: today,
     fetchedAt: new Date().toISOString(),
@@ -205,6 +228,7 @@ async function main() {
     top20: todaysSnapshot,
     top20History,
     checkins,
+    buildHistory,
   };
 
   await fs.mkdir("data", { recursive: true });
