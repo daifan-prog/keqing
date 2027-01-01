@@ -716,6 +716,21 @@ function RankTracker() {
       // Days not at rank 1
       const daysNotAtRank1 = daysTracked - daysAtRank1;
 
+      // Cumulative days at rank 1 from anchor through end of this year
+      const anchorIdx = toIdx(sorted[0].date);
+      const cumulativeDaysAtRank1 = overlapAtRank1(anchorIdx, yrEndIdx);
+      const daysSinceAnchorAtYearEnd = yrEndIdx - anchorIdx + 1;
+
+      // Find last known total players as of year-end
+      let yearEndTotal = null;
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i].total && sorted[i].date <= `${yr}-12-31`) {
+          yearEndTotal = sorted[i].total;
+          break;
+        }
+      }
+      const yearEndPercentile = yearEndTotal ? (1 / yearEndTotal) * 100 : null;
+
       years.push({
         year: yr,
         daysInYear: daysInYr,
@@ -730,6 +745,10 @@ function RankTracker() {
         longestStreak,
         chartPoints: yearChartPoints,
         maxRank: yearMaxRank,
+        cumulativeDaysAtRank1,
+        daysSinceAnchorAtYearEnd,
+        yearEndTotal,
+        yearEndPercentile,
         isAnchorYear: yr === anchorYear,
         anchorDate: yr === anchorYear ? sorted[0].date : null,
       });
@@ -1204,97 +1223,46 @@ function RankTracker() {
                   </div>
                 </div>
 
-                {/* Streak ring + year progress ring side by side */}
-                <div style={{ display: "flex", justifyContent: "center", gap: 32, marginBottom: 12 }}>
-                  <div style={{ textAlign: "center" }}>
-                    <svg width="100" height="100" viewBox="0 0 100 100">
-                      <circle cx="50" cy="50" r="38" fill="none" stroke="#2a2246" strokeWidth="7" />
+                {/* Streak ring — same as current year */}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
+                  <div style={styles.ringWrap}>
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                      <circle cx="70" cy="70" r="54" fill="none" stroke="#2a2246" strokeWidth="10" />
                       <circle
-                        cx="50" cy="50" r="38" fill="none" stroke="url(#goldGrad)" strokeWidth="7"
-                        strokeDasharray={2 * Math.PI * 38}
-                        strokeDashoffset={2 * Math.PI * 38 * (1 - Math.min(100, yr.pctTracked) / 100)}
-                        strokeLinecap="round" transform="rotate(-90 50 50)"
+                        cx="70" cy="70" r="54" fill="none" stroke="url(#goldGrad)" strokeWidth="10"
+                        strokeDasharray={2 * Math.PI * 54}
+                        strokeDashoffset={2 * Math.PI * 54 * (1 - Math.min(100, yr.pctFullYear) / 100)}
+                        strokeLinecap="round" transform="rotate(-90 70 70)"
                       />
-                      <foreignObject x="10" y="26" width="80" height="48">
+                      <foreignObject x="20" y="42" width="100" height="56">
                         <div style={{ textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
-                          <div style={{ fontSize: 22, fontWeight: 700, color: "#f2c14e", lineHeight: 1 }}>
-                            {yr.pctTracked.toFixed(1)}%
-                          </div>
-                          <div style={{ fontSize: 8, letterSpacing: 0.8, color: "#9a90b8", marginTop: 3 }}>AT RANK 1</div>
+                          <div style={{ fontSize: 30, fontWeight: 700, color: "#f2c14e", lineHeight: 1 }}>{yr.longestStreak}</div>
+                          <div style={{ fontSize: 10, letterSpacing: 1, color: "#9a90b8", marginTop: 4 }}>BEST STREAK</div>
                         </div>
                       </foreignObject>
                     </svg>
+                    <div style={styles.ringCaption}><Icon.bolt size={12} /> longest run at Rank 1</div>
                   </div>
-                  <div style={{ textAlign: "center" }}>
-                    <svg width="100" height="100" viewBox="0 0 100 100">
-                      <circle cx="50" cy="50" r="38" fill="none" stroke="#2a2246" strokeWidth="7" />
-                      <circle
-                        cx="50" cy="50" r="38" fill="none" stroke="#c9b6ff" strokeWidth="7"
-                        strokeDasharray={2 * Math.PI * 38}
-                        strokeDashoffset={2 * Math.PI * 38 * (1 - yr.longestStreak / yr.daysTracked)}
-                        strokeLinecap="round" transform="rotate(-90 50 50)"
-                      />
-                      <foreignObject x="10" y="26" width="80" height="48">
-                        <div style={{ textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
-                          <div style={{ fontSize: 22, fontWeight: 700, color: "#c9b6ff", lineHeight: 1 }}>
-                            {yr.longestStreak}
-                          </div>
-                          <div style={{ fontSize: 8, letterSpacing: 0.8, color: "#9a90b8", marginTop: 3 }}>BEST STREAK</div>
-                        </div>
-                      </foreignObject>
-                    </svg>
-                  </div>
-                </div>
 
-                {/* Stat cards grid — mirrors current year */}
-                <div style={styles.previousYearStats}>
-                  <StatCard
-                    label={`% of ${yr.year} at Rank 1`}
-                    value={`${yr.pctTracked.toFixed(2)}%`}
-                    sub={`${yr.daysAtRank1} of ${yr.daysTracked} ${yr.isAnchorYear ? "tracked" : ""} days`}
-                    accent
-                  />
-                  <StatCard
-                    label="Days at Rank 1"
-                    value={yr.daysAtRank1}
-                    sub={`out of ${yr.daysInYear} days in ${yr.year}`}
-                  />
-                  <StatCard
-                    label="Longest streak"
-                    value={`${yr.longestStreak} days`}
-                    sub="consecutive days at #1"
-                  />
-                  <StatCard
-                    label="Days not at #1"
-                    value={yr.daysNotAtRank1}
-                    sub={yr.daysNotAtRank1 === 0 ? "perfect year!" : `${yr.daysTracked} days tracked`}
-                  />
-                  <StatCard
-                    label="Check-ins logged"
-                    value={yr.checkins}
-                    sub={`manual + auto entries in ${yr.year}`}
-                  />
-                  {yr.worstRank !== null && (
-                    <StatCard
-                      label="Rank range"
-                      value={yr.bestRank === yr.worstRank ? `#${yr.bestRank}` : `#${yr.bestRank} – #${yr.worstRank}`}
-                      sub={yr.bestRank === yr.worstRank ? `held #${yr.bestRank} all year` : "best to worst recorded"}
-                    />
-                  )}
+                  {/* Stat cards — same boxes as current year */}
+                  <div style={styles.statsGrid}>
+                    <StatCard label={`% at Rank 1`} value={`${yr.pctTracked.toFixed(2)}%`} sub={`${yr.daysAtRank1} of ${yr.daysTracked} days${yr.isAnchorYear ? ` (since ${fmtShort(yr.anchorDate)})` : ` in ${yr.year}`}`} />
+                    <StatCard label={`% of ${yr.year} at Rank 1`} value={`${yr.pctFullYear.toFixed(2)}%`} sub={`${yr.daysAtRank1} of ${yr.daysInYear} days — full year`} accent />
+                    <StatCard label="Total days at Rank 1" value={yr.cumulativeDaysAtRank1} sub={`cumulative through end of ${yr.year}`} />
+                    <StatCard label={`Days since Feb 2, 2026`} value={yr.daysSinceAnchorAtYearEnd} sub={`as of Dec 31, ${yr.year}`} />
+                    {yr.yearEndPercentile !== null && (
+                      <StatCard label="Percentile" value={`Top ${yr.yearEndPercentile.toFixed(3)}%`} sub={`#1 of ${yr.yearEndTotal.toLocaleString()} players`} />
+                    )}
+                  </div>
                 </div>
 
                 {/* Rank history chart for the year */}
                 {yr.chartPoints.length > 1 && (
                   <div style={{ marginTop: 12 }}>
-                    <div style={{ fontSize: 12, color: "#9a90b8", marginBottom: 6, fontFamily: "'Inter',sans-serif" }}>Rank history</div>
+                    <div style={styles.panelTitle}>Rank history</div>
                     <RankChart points={yr.chartPoints} maxRank={yr.maxRank} />
                   </div>
                 )}
-
-                {/* Year progress bar */}
-                <div style={{ ...styles.previousYearBarBg, marginTop: 10 }}>
-                  <div style={{ ...styles.previousYearBarFill, width: `${Math.min(100, yr.isAnchorYear ? (yr.daysAtRank1 / yr.daysTracked) * 100 : yr.pctFullYear)}%` }} />
-                </div>
               </div>
             ))}
           </div>
