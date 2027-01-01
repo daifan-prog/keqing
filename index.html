@@ -99,6 +99,7 @@ const BUILD_IMAGE_KEY = "rank1:build-image";
 const IMAGE_TAB_KEY = "rank1:build-image-tab";
 const TOP20_KEY = "rank1:top20";
 const TOP20_HISTORY_KEY = "rank1:top20-history";
+const BUILD_HISTORY_KEY = "rank1:build-history";
 
 const PROFILE_URL = "https://akasha.cv/profile/602489073";
 const BUILD_URL = "https://akasha.cv/profile/602489073?build=3522b7a268c3bb5c07a0d35bbda27828";
@@ -197,6 +198,7 @@ function RankTracker() {
   const [editingBuild, setEditingBuild] = useState(false);
   const [buildForm, setBuildForm] = useState(SEED_BUILD);
   const [hasSavedBuild, setHasSavedBuild] = useState(true);
+  const [buildHistory, setBuildHistory] = useState([]);
   const [customImage, setCustomImage] = useState(null);
   const [repoCustomImage, setRepoCustomImage] = useState(null);
   const [autoImage, setAutoImage] = useState(null);
@@ -222,6 +224,7 @@ function RankTracker() {
   const [checkinLogOpen, setCheckinLogOpen] = useState(false);
   const [snapshotHistoryOpen, setSnapshotHistoryOpen] = useState(false);
   const [previousYearsOpen, setPreviousYearsOpen] = useState(false);
+  const [summaryCardYear, setSummaryCardYear] = useState(null);
 
   useEffect(() => {
     const savedCheckins = loadJSON(CHECKINS_KEY, null);
@@ -240,6 +243,8 @@ function RankTracker() {
     } catch (e) {
       // no preference saved, that's fine
     }
+    const savedBuildHistory = loadJSON(BUILD_HISTORY_KEY, null);
+    if (Array.isArray(savedBuildHistory) && savedBuildHistory.length > 0) setBuildHistory(savedBuildHistory);
     if (Array.isArray(savedCheckins) && savedCheckins.length > 0) setCheckins(savedCheckins);
     if (savedBuild) {
       setBuild(savedBuild);
@@ -318,6 +323,19 @@ function RankTracker() {
         setHasSavedBuild(true);
         setEditingBuild(false);
         saveJSON(BUILD_KEY, data.build);
+        pushBuildHistory(data.build);
+      }
+
+      if (Array.isArray(data.buildHistory) && data.buildHistory.length > 0) {
+        setBuildHistory((prev) => {
+          const serverDates = new Set(data.buildHistory.map((e) => e.date));
+          const localOnly = prev.filter((e) => !serverDates.has(e.date));
+          const merged = data.buildHistory
+            .concat(localOnly)
+            .sort((a, b) => (a.date < b.date ? -1 : 1));
+          saveJSON(BUILD_HISTORY_KEY, merged);
+          return merged;
+        });
       }
 
       if (Array.isArray(data.checkins) && data.checkins.length > 0) {
@@ -424,6 +442,18 @@ function RankTracker() {
     if (!ok) setErr("Saved for this session only — this browser's storage might be full or blocked.");
   };
 
+  const pushBuildHistory = (buildData) => {
+    const today = todayIso();
+    const entry = { date: today, ...buildData };
+    setBuildHistory((prev) => {
+      // replace if same date, otherwise append
+      const filtered = prev.filter((e) => e.date !== today);
+      const updated = [...filtered, entry].sort((a, b) => (a.date < b.date ? -1 : 1));
+      saveJSON(BUILD_HISTORY_KEY, updated);
+      return updated;
+    });
+  };
+
   const saveBuild = () => {
     const cleaned = {};
     BUILD_FIELDS.forEach(({ key, numeric }) => {
@@ -434,6 +464,7 @@ function RankTracker() {
     setBuildForm(cleaned);
     setHasSavedBuild(true);
     setEditingBuild(false);
+    pushBuildHistory(cleaned);
     const ok = saveJSON(BUILD_KEY, cleaned);
     if (!ok) setErr("Build saved for this session only — this browser's storage might be full or blocked.");
   };
@@ -804,6 +835,13 @@ function RankTracker() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedPlayer]);
+
+  useEffect(() => {
+    if (!summaryCardYear) return;
+    const onKey = (e) => { if (e.key === "Escape") setSummaryCardYear(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [summaryCardYear]);
 
   const ringPct = Math.min(100, stats.yearPercent);
 
@@ -1184,6 +1222,22 @@ function RankTracker() {
           <RankChart points={stats.chartPoints} maxRank={stats.maxRank} />
         </div>
 
+        {/* Build Progression Timeline */}
+        {buildHistory.length >= 2 && (
+        <div style={styles.panel}>
+          <div style={styles.panelTitle}>Build progression</div>
+          <BuildProgressionChart history={buildHistory} />
+        </div>
+        )}
+
+        {/* Top 50 Rival Tracker */}
+        {top20History.length >= 2 && (
+        <div style={styles.panel}>
+          <div style={styles.panelTitle}>Rival tracker</div>
+          <RivalTracker history={top20History} myNickname="GH" />
+        </div>
+        )}
+
         <div style={styles.panel}>
           <div style={styles.panelTitle}>Log a check-in</div>
           <div style={styles.form}>
@@ -1285,6 +1339,14 @@ function RankTracker() {
                     <RankChart points={yr.chartPoints} maxRank={yr.maxRank} />
                   </div>
                 )}
+
+                {/* Year in Review button */}
+                <button
+                  onClick={() => setSummaryCardYear(yr)}
+                  style={{ ...styles.button, marginTop: 12, width: "100%", justifyContent: "center", background: "linear-gradient(135deg, #2a1f4e, #1a1530)", border: "1px solid #362a5c" }}
+                >
+                  ✨ {yr.year} Year in Review
+                </button>
               </div>
             ))}
           </div>
@@ -1507,6 +1569,73 @@ function RankTracker() {
         </div>
       </div>
 
+      {/* Year-End Summary Card Modal */}
+      {summaryCardYear && (
+        <div style={styles.playerHistoryOverlay} onClick={() => setSummaryCardYear(null)}>
+          <div onClick={(e) => e.stopPropagation()} style={styles.summaryCard}>
+            {/* Decorative header */}
+            <div style={styles.summaryCardHeader}>
+              <div style={styles.summaryCardHeaderPattern} />
+              <div style={styles.summaryCardLogo}>⚡</div>
+              <div style={styles.summaryCardTitle}>{summaryCardYear.year} Year in Review</div>
+              <div style={styles.summaryCardSubtitle}>Rank 1 Watch — Keqing Leaderboard</div>
+            </div>
+
+            <button onClick={() => setSummaryCardYear(null)} style={styles.playerHistoryClose}>✕</button>
+
+            <div style={styles.summaryCardBody}>
+              {/* Hero stat */}
+              <div style={styles.summaryHeroStat}>
+                <div style={styles.summaryHeroValue}>{summaryCardYear.daysAtRank1}</div>
+                <div style={styles.summaryHeroLabel}>days at Rank 1</div>
+              </div>
+
+              {/* Stat row */}
+              <div style={styles.summaryStatRow}>
+                <div style={styles.summaryStat}>
+                  <div style={styles.summaryStatValue}>{summaryCardYear.pctTracked.toFixed(1)}%</div>
+                  <div style={styles.summaryStatLabel}>of tracked days</div>
+                </div>
+                <div style={styles.summaryStat}>
+                  <div style={styles.summaryStatValue}>{summaryCardYear.longestStreak}</div>
+                  <div style={styles.summaryStatLabel}>best streak</div>
+                </div>
+                <div style={styles.summaryStat}>
+                  <div style={styles.summaryStatValue}>{summaryCardYear.checkins}</div>
+                  <div style={styles.summaryStatLabel}>check-ins</div>
+                </div>
+              </div>
+
+              {/* Highlights */}
+              <div style={styles.summaryHighlights}>
+                {summaryCardYear.pctTracked === 100 && (
+                  <div style={styles.summaryHighlight}>💯 Perfect — never lost Rank 1</div>
+                )}
+                {summaryCardYear.pctTracked >= 95 && summaryCardYear.pctTracked < 100 && (
+                  <div style={styles.summaryHighlight}>🏆 Near-perfect — {summaryCardYear.pctTracked.toFixed(1)}% at #1</div>
+                )}
+                {summaryCardYear.yearEndPercentile !== null && (
+                  <div style={styles.summaryHighlight}>📊 Top {summaryCardYear.yearEndPercentile.toFixed(3)}% of {summaryCardYear.yearEndTotal.toLocaleString()} players</div>
+                )}
+                <div style={styles.summaryHighlight}>📅 Tracked {summaryCardYear.daysTracked} days{summaryCardYear.isAnchorYear ? ` (since ${fmtShort(summaryCardYear.anchorDate)})` : ""}</div>
+                {summaryCardYear.bestRank === summaryCardYear.worstRank && (
+                  <div style={styles.summaryHighlight}>👑 Held #{summaryCardYear.bestRank} all year</div>
+                )}
+                {summaryCardYear.cumulativeDaysAtRank1 && (
+                  <div style={styles.summaryHighlight}>⚡ {summaryCardYear.cumulativeDaysAtRank1} total days at #1 through end of {summaryCardYear.year}</div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div style={styles.summaryFooter}>
+                <div style={{ fontSize: 10, color: "#6b6289", letterSpacing: 1 }}>GH · UID 602489073</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>akasha.cv · Keqing Aggravate Combo (4p TF)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Player History Modal */}
       {selectedPlayer && (
         <div style={styles.playerHistoryOverlay} onClick={() => setSelectedPlayer(null)}>
@@ -1570,6 +1699,246 @@ function RankTracker() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function BuildProgressionChart({ history }) {
+  // Chart showing CV and avgDmg over time
+  const W = 640, H = 220, padL = 50, padR = 50, padT = 16, padB = 28;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const cvPoints = history.filter((e) => e.critRate != null && e.critDmg != null).map((e) => ({
+    date: e.date,
+    cv: (parseFloat(e.critRate) || 0) * 2 + (parseFloat(e.critDmg) || 0),
+  }));
+  const dmgPoints = history.filter((e) => e.avgDmg != null).map((e) => ({
+    date: e.date,
+    avgDmg: typeof e.avgDmg === "string" ? parseFloat(e.avgDmg) : e.avgDmg,
+  }));
+
+  if (cvPoints.length < 2 && dmgPoints.length < 2) return null;
+
+  // CV axis (left)
+  const cvVals = cvPoints.map((p) => p.cv);
+  const cvMin = Math.floor(Math.min(...cvVals) - 2);
+  const cvMax = Math.ceil(Math.max(...cvVals) + 2);
+  const cvY = (v) => padT + innerH - ((v - cvMin) / (cvMax - cvMin || 1)) * innerH;
+
+  // Avg DMG axis (right)
+  const dmgVals = dmgPoints.map((p) => p.avgDmg);
+  const dmgMin = Math.floor(Math.min(...dmgVals) * 0.995);
+  const dmgMax = Math.ceil(Math.max(...dmgVals) * 1.005);
+  const dmgY = (v) => padT + innerH - ((v - dmgMin) / (dmgMax - dmgMin || 1)) * innerH;
+
+  // X positions based on all dates combined
+  const allDates = [...new Set([...cvPoints.map((p) => p.date), ...dmgPoints.map((p) => p.date)])].sort();
+  const dateX = (d) => {
+    const idx = allDates.indexOf(d);
+    return padL + (allDates.length <= 1 ? innerW / 2 : (innerW * idx) / (allDates.length - 1));
+  };
+
+  let cvPath = "";
+  cvPoints.forEach((p, i) => {
+    const px = dateX(p.date), py = cvY(p.cv);
+    cvPath += i === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`;
+  });
+  let dmgPath = "";
+  dmgPoints.forEach((p, i) => {
+    const px = dateX(p.date), py = dmgY(p.avgDmg);
+    dmgPath += i === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`;
+  });
+
+  const labelStep = Math.max(1, Math.ceil(allDates.length / 6));
+
+  return (
+    <div>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: "block" }}>
+        {/* grid lines */}
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+          <line key={f} x1={padL} y1={padT + innerH * (1 - f)} x2={W - padR} y2={padT + innerH * (1 - f)}
+            stroke="#2a2246" strokeWidth="1" strokeDasharray="2 3" />
+        ))}
+        {/* CV line */}
+        {cvPoints.length >= 2 && (
+          <>
+            <path d={cvPath} fill="none" stroke="#f2c14e" strokeWidth="2.5" strokeLinejoin="round" />
+            {cvPoints.map((p) => (
+              <circle key={`cv-${p.date}`} cx={dateX(p.date)} cy={cvY(p.cv)} r={3} fill="#f2c14e" stroke="#0e0b1f" strokeWidth="1.5" />
+            ))}
+          </>
+        )}
+        {/* Avg DMG line */}
+        {dmgPoints.length >= 2 && (
+          <>
+            <path d={dmgPath} fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinejoin="round" />
+            {dmgPoints.map((p) => (
+              <circle key={`dmg-${p.date}`} cx={dateX(p.date)} cy={dmgY(p.avgDmg)} r={3} fill="#8b5cf6" stroke="#0e0b1f" strokeWidth="1.5" />
+            ))}
+          </>
+        )}
+        {/* Left axis labels (CV) */}
+        <text x={padL - 4} y={padT + 4} fontSize="9" fill="#f2c14e" textAnchor="end" fontFamily="Inter">{cvMax.toFixed(0)}</text>
+        <text x={padL - 4} y={padT + innerH + 2} fontSize="9" fill="#f2c14e" textAnchor="end" fontFamily="Inter">{cvMin.toFixed(0)}</text>
+        <text x={padL - 4} y={padT + innerH / 2 + 3} fontSize="8" fill="#f2c14e" textAnchor="end" fontFamily="Inter">CV</text>
+        {/* Right axis labels (Avg DMG) */}
+        {dmgPoints.length >= 2 && (
+          <>
+            <text x={W - padR + 4} y={padT + 4} fontSize="9" fill="#8b5cf6" textAnchor="start" fontFamily="Inter">{(dmgMax / 1000).toFixed(0)}k</text>
+            <text x={W - padR + 4} y={padT + innerH + 2} fontSize="9" fill="#8b5cf6" textAnchor="start" fontFamily="Inter">{(dmgMin / 1000).toFixed(0)}k</text>
+            <text x={W - padR + 4} y={padT + innerH / 2 + 3} fontSize="8" fill="#8b5cf6" textAnchor="start" fontFamily="Inter">DMG</text>
+          </>
+        )}
+        {/* Date labels */}
+        {allDates.map((d, i) => (
+          (i % labelStep === 0 || i === allDates.length - 1) && (
+            <text key={d} x={dateX(d)} y={H - 6} fontSize="10" fill="#6b6289" textAnchor="middle" fontFamily="Inter">
+              {fmtShort(d)}
+            </text>
+          )
+        ))}
+      </svg>
+      <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#f2c14e" }}>
+          <div style={{ width: 14, height: 3, background: "#f2c14e", borderRadius: 2 }} /> CV
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#8b5cf6" }}>
+          <div style={{ width: 14, height: 3, background: "#8b5cf6", borderRadius: 2 }} /> Avg DMG
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RivalTracker({ history, myNickname }) {
+  // Track the gap between GH and the closest rivals (#2, #3) over time
+  const rivalData = useMemo(() => {
+    if (!history || history.length < 2) return { rivals: [], gapHistory: [] };
+
+    // Find the most frequent #2 and #3 players across all snapshots
+    const playerRanks = {};
+    for (const snapshot of history) {
+      for (const row of snapshot.rows) {
+        if (row.nickname === myNickname) continue;
+        if (!playerRanks[row.nickname]) playerRanks[row.nickname] = [];
+        playerRanks[row.nickname].push({ date: snapshot.updatedOn, rank: row.rank, avgDmg: row.avgDmg, cv: row.cv });
+      }
+    }
+
+    // Build gap history — for each snapshot, track GH's avgDmg vs #2 and #3
+    const gapHistory = [];
+    const sortedSnapshots = history.slice().sort((a, b) => (a.updatedOn < b.updatedOn ? -1 : 1));
+    for (const snapshot of sortedSnapshots) {
+      const me = snapshot.rows.find((r) => r.nickname === myNickname);
+      if (!me) continue;
+      const r2 = snapshot.rows.find((r) => r.rank === 2);
+      const r3 = snapshot.rows.find((r) => r.rank === 3);
+      gapHistory.push({
+        date: snapshot.updatedOn,
+        myDmg: me.avgDmg,
+        gap2: r2 ? me.avgDmg - r2.avgDmg : null,
+        gap3: r3 ? me.avgDmg - r3.avgDmg : null,
+        name2: r2?.nickname || null,
+        name3: r3?.nickname || null,
+      });
+    }
+
+    // Current rivals (from most recent snapshot)
+    const latest = sortedSnapshots[sortedSnapshots.length - 1];
+    const currentR2 = latest?.rows.find((r) => r.rank === 2);
+    const currentR3 = latest?.rows.find((r) => r.rank === 3);
+    const rivals = [];
+    if (currentR2) rivals.push({ ...currentR2, label: "#2" });
+    if (currentR3) rivals.push({ ...currentR3, label: "#3" });
+
+    return { rivals, gapHistory };
+  }, [history, myNickname]);
+
+  if (rivalData.gapHistory.length < 2) return null;
+
+  const gh = rivalData.gapHistory;
+  const W = 640, H = 180, padL = 50, padR = 16, padT = 16, padB = 28;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const allGaps = gh.flatMap((g) => [g.gap2, g.gap3].filter((v) => v != null));
+  const maxGap = Math.max(...allGaps, 100);
+  const minGap = Math.min(...allGaps, 0);
+  const gapRange = maxGap - minGap || 1;
+
+  const x = (i) => padL + (gh.length <= 1 ? innerW / 2 : (innerW * i) / (gh.length - 1));
+  const y = (v) => padT + innerH - ((v - minGap) / gapRange) * innerH;
+
+  let path2 = "", path3 = "";
+  let first2 = true, first3 = true;
+  gh.forEach((g, i) => {
+    if (g.gap2 != null) { path2 += (first2 ? "M " : " L ") + x(i) + " " + y(g.gap2); first2 = false; }
+    if (g.gap3 != null) { path3 += (first3 ? "M " : " L ") + x(i) + " " + y(g.gap3); first3 = false; }
+  });
+
+  const labelStep = Math.max(1, Math.ceil(gh.length / 6));
+  const latestGap2 = gh[gh.length - 1]?.gap2;
+  const latestGap3 = gh[gh.length - 1]?.gap3;
+
+  return (
+    <div>
+      {/* Current rival cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
+        {rivalData.rivals.map((r) => (
+          <div key={r.nickname} style={{
+            background: "rgba(20,16,42,0.6)", border: "1px solid #2a2246", borderRadius: 10,
+            padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center",
+          }}>
+            <div>
+              <div style={{ fontSize: 11, color: "#6b6289", letterSpacing: 0.5 }}>{r.label} — CLOSEST RIVAL</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif", marginTop: 2 }}>{r.nickname}</div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#4ade80", fontFamily: "'Rajdhani',sans-serif" }}>
+                +{(rivalData.gapHistory[rivalData.gapHistory.length - 1]?.[r.label === "#2" ? "gap2" : "gap3"] || 0).toLocaleString()}
+              </div>
+              <div style={{ fontSize: 10, color: "#6b6289" }}>avg DMG lead</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Gap chart */}
+      <div style={{ fontSize: 12, color: "#9a90b8", marginBottom: 4, fontFamily: "'Inter',sans-serif" }}>DMG lead over time</div>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: "block" }}>
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+          <line key={f} x1={padL} y1={padT + innerH * (1 - f)} x2={W - padR} y2={padT + innerH * (1 - f)}
+            stroke="#2a2246" strokeWidth="1" strokeDasharray="2 3" />
+        ))}
+        {path2 && <path d={path2} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinejoin="round" />}
+        {path3 && <path d={path3} fill="none" stroke="#fb923c" strokeWidth="2.5" strokeLinejoin="round" />}
+        {gh.map((g, i) => g.gap2 != null && (
+          <circle key={`g2-${i}`} cx={x(i)} cy={y(g.gap2)} r={3} fill="#f87171" stroke="#0e0b1f" strokeWidth="1.5" />
+        ))}
+        {gh.map((g, i) => g.gap3 != null && (
+          <circle key={`g3-${i}`} cx={x(i)} cy={y(g.gap3)} r={3} fill="#fb923c" stroke="#0e0b1f" strokeWidth="1.5" />
+        ))}
+        {/* Left axis */}
+        <text x={padL - 4} y={padT + 4} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{maxGap.toLocaleString()}</text>
+        <text x={padL - 4} y={padT + innerH + 2} fontSize="9" fill="#9a90b8" textAnchor="end" fontFamily="Inter">+{minGap.toLocaleString()}</text>
+        {/* Date labels */}
+        {gh.map((g, i) => (
+          (i % labelStep === 0 || i === gh.length - 1) && (
+            <text key={g.date} x={x(i)} y={H - 6} fontSize="10" fill="#6b6289" textAnchor="middle" fontFamily="Inter">
+              {fmtShort(g.date)}
+            </text>
+          )
+        ))}
+      </svg>
+      <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#f87171" }}>
+          <div style={{ width: 14, height: 3, background: "#f87171", borderRadius: 2 }} /> vs #2
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#fb923c" }}>
+          <div style={{ width: 14, height: 3, background: "#fb923c", borderRadius: 2 }} /> vs #3
+        </div>
+      </div>
     </div>
   );
 }
@@ -1941,6 +2310,67 @@ const styles = {
     fontFamily: "'JetBrains Mono',monospace",
   },
   historyDateSub: { color: "#9a90b8", fontSize: 11.5, fontFamily: "'Inter',sans-serif" },
+  summaryCard: {
+    background: "#0e0b1f", borderRadius: 20, maxWidth: 380, width: "100%",
+    overflow: "hidden", position: "relative", boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
+  },
+  summaryCardHeader: {
+    background: "linear-gradient(135deg, #2a1050, #1a0830, #0e0b1f)",
+    padding: "28px 24px 20px", textAlign: "center", position: "relative", overflow: "hidden",
+  },
+  summaryCardHeaderPattern: {
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
+    background: "radial-gradient(circle at 30% 20%, rgba(242,193,78,0.12) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(139,92,246,0.1) 0%, transparent 50%)",
+  },
+  summaryCardLogo: {
+    fontSize: 36, marginBottom: 8, position: "relative",
+  },
+  summaryCardTitle: {
+    fontSize: 24, fontWeight: 800, color: "#f2c14e",
+    fontFamily: "'Rajdhani',sans-serif", letterSpacing: 2, position: "relative",
+  },
+  summaryCardSubtitle: {
+    fontSize: 11, color: "#9a90b8", letterSpacing: 1, marginTop: 4, position: "relative",
+  },
+  summaryCardBody: {
+    padding: "20px 24px 24px",
+  },
+  summaryHeroStat: {
+    textAlign: "center", marginBottom: 20,
+  },
+  summaryHeroValue: {
+    fontSize: 56, fontWeight: 800, color: "#f2c14e",
+    fontFamily: "'Rajdhani',sans-serif", lineHeight: 1,
+    textShadow: "0 0 30px rgba(242,193,78,0.3)",
+  },
+  summaryHeroLabel: {
+    fontSize: 14, color: "#9a90b8", letterSpacing: 1, marginTop: 4,
+  },
+  summaryStatRow: {
+    display: "flex", justifyContent: "space-around", marginBottom: 20,
+    padding: "14px 0", borderTop: "1px solid #2a2246", borderBottom: "1px solid #2a2246",
+  },
+  summaryStat: {
+    textAlign: "center",
+  },
+  summaryStatValue: {
+    fontSize: 22, fontWeight: 700, color: "#c9b6ff",
+    fontFamily: "'Rajdhani',sans-serif", lineHeight: 1,
+  },
+  summaryStatLabel: {
+    fontSize: 10, color: "#6b6289", letterSpacing: 0.5, marginTop: 4,
+  },
+  summaryHighlights: {
+    display: "flex", flexDirection: "column", gap: 8, marginBottom: 16,
+  },
+  summaryHighlight: {
+    fontSize: 13, color: "#c9b6ff", padding: "6px 12px",
+    background: "rgba(30,24,56,0.6)", borderRadius: 8, border: "1px solid #241c3f",
+  },
+  summaryFooter: {
+    textAlign: "center", paddingTop: 12, borderTop: "1px solid #241c3f",
+    display: "flex", flexDirection: "column", gap: 2,
+  },
   playerHistoryOverlay: {
     position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
     background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center",
