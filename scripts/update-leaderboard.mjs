@@ -40,6 +40,16 @@ function todayIso() {
   return `${y}-${m}-${d}`;
 }
 
+function regionFromUid(uid) {
+  if (!uid) return null;
+  const prefix = String(uid).charAt(0);
+  if (prefix === "6") return "NA";
+  if (prefix === "7") return "EU";
+  if (prefix === "8") return "Asia";
+  if (prefix === "9") return "SAR";
+  return null;
+}
+
 function primaryArtifactSet(artifactSets) {
   if (!artifactSets) return "";
   const entries = Object.entries(artifactSets);
@@ -99,12 +109,20 @@ async function main() {
 
   await browser.close();
 
-  const top20Rows = rows.slice(0, 50).map((entry, i) => ({
-    rank: i + 1,
-    nickname: entry.owner?.nickname || "",
-    avgDmg: entry.calculation?.result != null ? Math.round(entry.calculation.result) : null,
-    cv: entry.critValue != null ? Number(entry.critValue.toFixed(1)) : null,
-  }));
+  const top20Rows = rows.slice(0, 50).map((entry, i) => {
+    const s = entry.stats || {};
+    return {
+      rank: i + 1,
+      nickname: entry.owner?.nickname || "",
+      avgDmg: entry.calculation?.result != null ? Math.round(entry.calculation.result) : null,
+      cv: entry.critValue != null ? Number(entry.critValue.toFixed(1)) : null,
+      critRate: s.critRate ? Number((s.critRate.value * 100).toFixed(1)) : null,
+      critDmg: s.critDamage ? Number((s.critDamage.value * 100).toFixed(1)) : null,
+      atk: s.atk ? Math.round(s.atk.value) : null,
+      em: s.elementalMastery ? Math.round(s.elementalMastery.value) : null,
+      region: regionFromUid(entry.uid),
+    };
+  });
 
   const today = todayIso();
 
