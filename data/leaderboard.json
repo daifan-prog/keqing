@@ -1,6 +1,6 @@
 {
   "updatedOn": "2027-01-01",
-  "fetchedAt": "2027-01-01T17:03:24.014Z",
+  "fetchedAt": "2027-01-01T22:16:37.371Z",
   "totalPlayers": 170042,
   "trackedRank": 1,
   "build": {
@@ -20,301 +20,551 @@
         "rank": 1,
         "nickname": "GH",
         "avgDmg": 601043,
-        "cv": 287.7
+        "cv": 287.7,
+        "critRate": 77.7,
+        "critDmg": 274.7,
+        "atk": 2072,
+        "em": 84,
+        "region": "NA"
       },
       {
         "rank": 2,
         "nickname": "HX386",
         "avgDmg": 596795,
-        "cv": 277.5
+        "cv": 277.5,
+        "critRate": 85.5,
+        "critDmg": 249,
+        "atk": 2050,
+        "em": 124,
+        "region": "EU"
       },
       {
         "rank": 3,
         "nickname": "沐悠甘青",
         "avgDmg": 595049,
-        "cv": 268.2
+        "cv": 268.2,
+        "critRate": 78.9,
+        "critDmg": 252.9,
+        "atk": 2285,
+        "em": 35,
+        "region": null
       },
       {
         "rank": 4,
         "nickname": "ゼロ",
         "avgDmg": 590236,
-        "cv": 263.5
+        "cv": 263.5,
+        "critRate": 83.2,
+        "critDmg": 239.7,
+        "atk": 2213,
+        "em": 82,
+        "region": "Asia"
       },
       {
         "rank": 5,
         "nickname": "冷酷、晴姐",
         "avgDmg": 588426,
-        "cv": 293.1
+        "cv": 293.1,
+        "critRate": 86.7,
+        "critDmg": 262.3,
+        "atk": 1984,
+        "em": 37,
+        "region": null
       },
       {
         "rank": 6,
         "nickname": "ArchedNosi",
         "avgDmg": 587474,
-        "cv": 284.5
+        "cv": 284.5,
+        "critRate": 83.2,
+        "critDmg": 260.7,
+        "atk": 1984,
+        "em": 79,
+        "region": "NA"
       },
       {
         "rank": 7,
         "nickname": "Cuwei",
         "avgDmg": 586464,
-        "cv": 287.6
+        "cv": 287.6,
+        "critRate": 74.6,
+        "critDmg": 280.9,
+        "atk": 2025,
+        "em": 77,
+        "region": null
       },
       {
         "rank": 8,
         "nickname": "厳選脳もろこし",
         "avgDmg": 585479,
-        "cv": 274.4
+        "cv": 274.4,
+        "critRate": 83.9,
+        "critDmg": 249,
+        "atk": 2180,
+        "em": 0,
+        "region": "Asia"
       },
       {
         "rank": 9,
         "nickname": "˚ʚ라임ɞ˚",
         "avgDmg": 584660,
-        "cv": 267.4
+        "cv": 267.4,
+        "critRate": 82,
+        "critDmg": 245.9,
+        "atk": 2197,
+        "em": 42,
+        "region": "Asia"
       },
       {
         "rank": 10,
         "nickname": "Yuki",
         "avgDmg": 584617,
-        "cv": 269
+        "cv": 269,
+        "critRate": 82,
+        "critDmg": 247.5,
+        "atk": 2031,
+        "em": 156,
+        "region": "EU"
       },
       {
         "rank": 11,
         "nickname": "まぐ",
         "avgDmg": 584253,
-        "cv": 259.6
+        "cv": 259.6,
+        "critRate": 80.8,
+        "critDmg": 240.5,
+        "atk": 2190,
+        "em": 112,
+        "region": "Asia"
       },
       {
         "rank": 12,
         "nickname": "霜羽真下",
         "avgDmg": 584244,
-        "cv": 268.2
+        "cv": 268.2,
+        "critRate": 84.3,
+        "critDmg": 242.1,
+        "atk": 2174,
+        "em": 42,
+        "region": "Asia"
       },
       {
         "rank": 13,
         "nickname": "龍吟夙帝煌",
         "avgDmg": 583664,
-        "cv": 283
+        "cv": 283,
+        "critRate": 87,
+        "critDmg": 251.4,
+        "atk": 2058,
+        "em": 40,
+        "region": null
       },
       {
         "rank": 14,
         "nickname": "keipisu",
         "avgDmg": 583634,
-        "cv": 287.6
+        "cv": 287.6,
+        "critRate": 84.7,
+        "critDmg": 260.7,
+        "atk": 2035,
+        "em": 0,
+        "region": null
       },
       {
         "rank": 15,
         "nickname": "青空夜空",
         "avgDmg": 583192,
-        "cv": 269.7
+        "cv": 269.7,
+        "critRate": 74.6,
+        "critDmg": 263.1,
+        "atk": 2172,
+        "em": 77,
+        "region": "Asia"
       },
       {
         "rank": 16,
         "nickname": "Tobit",
         "avgDmg": 582193,
-        "cv": 260.5
+        "cv": 260.5,
+        "critRate": 84.7,
+        "critDmg": 233.5,
+        "atk": 2220,
+        "em": 58,
+        "region": "Asia"
       },
       {
         "rank": 17,
         "nickname": "轲南",
         "avgDmg": 581943,
-        "cv": 268.2
+        "cv": 268.2,
+        "critRate": 85.5,
+        "critDmg": 239.7,
+        "atk": 2203,
+        "em": 16,
+        "region": null
       },
       {
         "rank": 18,
         "nickname": "せと",
         "avgDmg": 581778,
-        "cv": 265.9
+        "cv": 265.9,
+        "critRate": 77.7,
+        "critDmg": 253,
+        "atk": 2197,
+        "em": 61,
+        "region": "Asia"
       },
       {
         "rank": 19,
         "nickname": "kazoo",
         "avgDmg": 581706,
-        "cv": 274.4
+        "cv": 274.4,
+        "critRate": 87.1,
+        "critDmg": 242.9,
+        "atk": 2133,
+        "em": 40,
+        "region": "Asia"
       },
       {
         "rank": 20,
         "nickname": "Shinory",
         "avgDmg": 581082,
-        "cv": 254.2
+        "cv": 254.2,
+        "critRate": 78.1,
+        "critDmg": 240.5,
+        "atk": 2294,
+        "em": 75,
+        "region": "EU"
       },
       {
         "rank": 21,
         "nickname": "ベロ",
         "avgDmg": 580805,
-        "cv": 265.1
+        "cv": 265.1,
+        "critRate": 82,
+        "critDmg": 243.6,
+        "atk": 2133,
+        "em": 89,
+        "region": "Asia"
       },
       {
         "rank": 22,
         "nickname": "take",
         "avgDmg": 580498,
-        "cv": 277.5
+        "cv": 277.5,
+        "critRate": 79.7,
+        "critDmg": 260.7,
+        "atk": 2116,
+        "em": 21,
+        "region": "Asia"
       },
       {
         "rank": 23,
         "nickname": "Chocolatito",
         "avgDmg": 580274,
-        "cv": 275.9
+        "cv": 275.9,
+        "critRate": 80.4,
+        "critDmg": 257.6,
+        "atk": 2042,
+        "em": 79,
+        "region": "Asia"
       },
       {
         "rank": 24,
         "nickname": "七晴",
         "avgDmg": 580103,
-        "cv": 263.5
+        "cv": 263.5,
+        "critRate": 76.5,
+        "critDmg": 252.9,
+        "atk": 2155,
+        "em": 110,
+        "region": null
       },
       {
         "rank": 25,
         "nickname": "阿比盖尔",
         "avgDmg": 579919,
-        "cv": 290
+        "cv": 290,
+        "critRate": 80.1,
+        "critDmg": 272.4,
+        "atk": 2000,
+        "em": 16,
+        "region": null
       },
       {
         "rank": 26,
         "nickname": "紫色电电猫",
         "avgDmg": 579782,
-        "cv": 282.1
+        "cv": 282.1,
+        "critRate": 75.4,
+        "critDmg": 273.9,
+        "atk": 1965,
+        "em": 124,
+        "region": null
       },
       {
         "rank": 27,
         "nickname": "守月スズミ",
         "avgDmg": 577980,
-        "cv": 247.2
+        "cv": 247.2,
+        "critRate": 81.6,
+        "critDmg": 226.5,
+        "atk": 2385,
+        "em": 37,
+        "region": "Asia"
       },
       {
         "rank": 28,
         "nickname": "いであ",
         "avgDmg": 577638,
-        "cv": 257.4
+        "cv": 257.4,
+        "critRate": 75.8,
+        "critDmg": 248.3,
+        "atk": 2271,
+        "em": 63,
+        "region": "Asia"
       },
       {
         "rank": 29,
         "nickname": "守到晴来",
         "avgDmg": 577457,
-        "cv": 293
+        "cv": 293,
+        "critRate": 83.9,
+        "critDmg": 267.7,
+        "atk": 1922,
+        "em": 21,
+        "region": null
       },
       {
         "rank": 30,
         "nickname": "Ruu",
         "avgDmg": 577027,
-        "cv": 287.6
+        "cv": 287.6,
+        "critRate": 80.4,
+        "critDmg": 269.2,
+        "atk": 1971,
+        "em": 37,
+        "region": "Asia"
       },
       {
         "rank": 31,
         "nickname": "小零通",
         "avgDmg": 576763,
-        "cv": 269.7
+        "cv": 269.7,
+        "critRate": 76.2,
+        "critDmg": 259.9,
+        "atk": 2203,
+        "em": 16,
+        "region": null
       },
       {
         "rank": 32,
         "nickname": "Kimi",
         "avgDmg": 576653,
-        "cv": 279.1
+        "cv": 279.1,
+        "critRate": 80.8,
+        "critDmg": 259.9,
+        "atk": 1953,
+        "em": 105,
+        "region": "Asia"
       },
       {
         "rank": 33,
         "nickname": "Ei",
         "avgDmg": 576448,
-        "cv": 265.1
+        "cv": 265.1,
+        "critRate": 80.1,
+        "critDmg": 247.5,
+        "atk": 2215,
+        "em": 19,
+        "region": "Asia"
       },
       {
         "rank": 34,
         "nickname": "Aether",
         "avgDmg": 576273,
-        "cv": 264.3
+        "cv": 264.3,
+        "critRate": 83.9,
+        "critDmg": 239,
+        "atk": 2106,
+        "em": 86,
+        "region": "EU"
       },
       {
         "rank": 35,
         "nickname": "仓颉",
         "avgDmg": 576156,
-        "cv": 255.8
+        "cv": 255.8,
+        "critRate": 81.6,
+        "critDmg": 235.1,
+        "atk": 2149,
+        "em": 133,
+        "region": null
       },
       {
         "rank": 36,
         "nickname": "苏苏猫猫头",
         "avgDmg": 575601,
-        "cv": 270.5
+        "cv": 270.5,
+        "critRate": 85.1,
+        "critDmg": 242.8,
+        "atk": 2066,
+        "em": 63,
+        "region": null
       },
       {
         "rank": 37,
         "nickname": "ほな",
         "avgDmg": 575200,
-        "cv": 269.7
+        "cv": 269.7,
+        "critRate": 79.7,
+        "critDmg": 252.9,
+        "atk": 2139,
+        "em": 35,
+        "region": "Asia"
       },
       {
         "rank": 38,
         "nickname": "Firesnake",
         "avgDmg": 574457,
-        "cv": 281.4
+        "cv": 281.4,
+        "critRate": 84.7,
+        "critDmg": 254.5,
+        "atk": 1969,
+        "em": 49,
+        "region": "NA"
       },
       {
         "rank": 39,
         "nickname": "Maxine",
         "avgDmg": 574319,
-        "cv": 261.2
+        "cv": 261.2,
+        "critRate": 84.3,
+        "critDmg": 235.1,
+        "atk": 2095,
+        "em": 110,
+        "region": "Asia"
       },
       {
         "rank": 40,
         "nickname": "Feing",
         "avgDmg": 573646,
-        "cv": 263.5
+        "cv": 263.5,
+        "critRate": 83.5,
+        "critDmg": 239,
+        "atk": 2048,
+        "em": 126,
+        "region": "EU"
       },
       {
         "rank": 41,
         "nickname": "CyberHulk",
         "avgDmg": 573343,
-        "cv": 270.5
+        "cv": 270.5,
+        "critRate": 84.7,
+        "critDmg": 243.6,
+        "atk": 1971,
+        "em": 124,
+        "region": "NA"
       },
       {
         "rank": 42,
         "nickname": "ちゃま",
         "avgDmg": 573093,
-        "cv": 273.6
+        "cv": 273.6,
+        "critRate": 87.8,
+        "critDmg": 240.5,
+        "atk": 2110,
+        "em": 35,
+        "region": "Asia"
       },
       {
         "rank": 43,
         "nickname": "诗晴Shiharu",
         "avgDmg": 572410,
-        "cv": 286.1
+        "cv": 286.1,
+        "critRate": 75.4,
+        "critDmg": 277.8,
+        "atk": 2021,
+        "em": 23,
+        "region": null
       },
       {
         "rank": 44,
         "nickname": "日日晴",
         "avgDmg": 572325,
-        "cv": 276.8
+        "cv": 276.8,
+        "critRate": 82.4,
+        "critDmg": 254.5,
+        "atk": 1998,
+        "em": 61,
+        "region": null
       },
       {
         "rank": 45,
         "nickname": "所列哇多嘎那",
         "avgDmg": 572232,
-        "cv": 258.1
+        "cv": 258.1,
+        "critRate": 80.4,
+        "critDmg": 239.7,
+        "atk": 2087,
+        "em": 147,
+        "region": null
       },
       {
         "rank": 46,
         "nickname": "ロード",
         "avgDmg": 572192,
-        "cv": 262.8
+        "cv": 262.8,
+        "critRate": 85.1,
+        "critDmg": 235.1,
+        "atk": 2182,
+        "em": 23,
+        "region": "Asia"
       },
       {
         "rank": 47,
         "nickname": "星",
         "avgDmg": 572075,
-        "cv": 284.6
+        "cv": 284.6,
+        "critRate": 77.3,
+        "critDmg": 272.4,
+        "atk": 2048,
+        "em": 0,
+        "region": null
       },
       {
         "rank": 48,
         "nickname": "ハティ",
         "avgDmg": 571599,
-        "cv": 280.6
+        "cv": 280.6,
+        "critRate": 79.7,
+        "critDmg": 263.8,
+        "atk": 2029,
+        "em": 23,
+        "region": "Asia"
       },
       {
         "rank": 49,
         "nickname": "ShizuTempest",
         "avgDmg": 571420,
-        "cv": 263.5
+        "cv": 263.5,
+        "critRate": 80.4,
+        "critDmg": 245.2,
+        "atk": 2042,
+        "em": 133,
+        "region": "EU"
       },
       {
         "rank": 50,
         "nickname": "雷華",
         "avgDmg": 571221,
-        "cv": 265.1
+        "cv": 265.1,
+        "critRate": 85.9,
+        "critDmg": 235.8,
+        "atk": 2170,
+        "em": 21,
+        "region": "Asia"
       }
     ]
   },
@@ -326,301 +576,551 @@
           "rank": 1,
           "nickname": "GH",
           "avgDmg": 601043,
-          "cv": 287.7
+          "cv": 287.7,
+          "critRate": 77.7,
+          "critDmg": 274.7,
+          "atk": 2072,
+          "em": 84,
+          "region": "NA"
         },
         {
           "rank": 2,
           "nickname": "HX386",
           "avgDmg": 596795,
-          "cv": 277.5
+          "cv": 277.5,
+          "critRate": 85.5,
+          "critDmg": 249,
+          "atk": 2050,
+          "em": 124,
+          "region": "EU"
         },
         {
           "rank": 3,
           "nickname": "沐悠甘青",
           "avgDmg": 595049,
-          "cv": 268.2
+          "cv": 268.2,
+          "critRate": 78.9,
+          "critDmg": 252.9,
+          "atk": 2285,
+          "em": 35,
+          "region": null
         },
         {
           "rank": 4,
           "nickname": "ゼロ",
           "avgDmg": 590236,
-          "cv": 263.5
+          "cv": 263.5,
+          "critRate": 83.2,
+          "critDmg": 239.7,
+          "atk": 2213,
+          "em": 82,
+          "region": "Asia"
         },
         {
           "rank": 5,
           "nickname": "冷酷、晴姐",
           "avgDmg": 588426,
-          "cv": 293.1
+          "cv": 293.1,
+          "critRate": 86.7,
+          "critDmg": 262.3,
+          "atk": 1984,
+          "em": 37,
+          "region": null
         },
         {
           "rank": 6,
           "nickname": "ArchedNosi",
           "avgDmg": 587474,
-          "cv": 284.5
+          "cv": 284.5,
+          "critRate": 83.2,
+          "critDmg": 260.7,
+          "atk": 1984,
+          "em": 79,
+          "region": "NA"
         },
         {
           "rank": 7,
           "nickname": "Cuwei",
           "avgDmg": 586464,
-          "cv": 287.6
+          "cv": 287.6,
+          "critRate": 74.6,
+          "critDmg": 280.9,
+          "atk": 2025,
+          "em": 77,
+          "region": null
         },
         {
           "rank": 8,
           "nickname": "厳選脳もろこし",
           "avgDmg": 585479,
-          "cv": 274.4
+          "cv": 274.4,
+          "critRate": 83.9,
+          "critDmg": 249,
+          "atk": 2180,
+          "em": 0,
+          "region": "Asia"
         },
         {
           "rank": 9,
           "nickname": "˚ʚ라임ɞ˚",
           "avgDmg": 584660,
-          "cv": 267.4
+          "cv": 267.4,
+          "critRate": 82,
+          "critDmg": 245.9,
+          "atk": 2197,
+          "em": 42,
+          "region": "Asia"
         },
         {
           "rank": 10,
           "nickname": "Yuki",
           "avgDmg": 584617,
-          "cv": 269
+          "cv": 269,
+          "critRate": 82,
+          "critDmg": 247.5,
+          "atk": 2031,
+          "em": 156,
+          "region": "EU"
         },
         {
           "rank": 11,
           "nickname": "まぐ",
           "avgDmg": 584253,
-          "cv": 259.6
+          "cv": 259.6,
+          "critRate": 80.8,
+          "critDmg": 240.5,
+          "atk": 2190,
+          "em": 112,
+          "region": "Asia"
         },
         {
           "rank": 12,
           "nickname": "霜羽真下",
           "avgDmg": 584244,
-          "cv": 268.2
+          "cv": 268.2,
+          "critRate": 84.3,
+          "critDmg": 242.1,
+          "atk": 2174,
+          "em": 42,
+          "region": "Asia"
         },
         {
           "rank": 13,
           "nickname": "龍吟夙帝煌",
           "avgDmg": 583664,
-          "cv": 283
+          "cv": 283,
+          "critRate": 87,
+          "critDmg": 251.4,
+          "atk": 2058,
+          "em": 40,
+          "region": null
         },
         {
           "rank": 14,
           "nickname": "keipisu",
           "avgDmg": 583634,
-          "cv": 287.6
+          "cv": 287.6,
+          "critRate": 84.7,
+          "critDmg": 260.7,
+          "atk": 2035,
+          "em": 0,
+          "region": null
         },
         {
           "rank": 15,
           "nickname": "青空夜空",
           "avgDmg": 583192,
-          "cv": 269.7
+          "cv": 269.7,
+          "critRate": 74.6,
+          "critDmg": 263.1,
+          "atk": 2172,
+          "em": 77,
+          "region": "Asia"
         },
         {
           "rank": 16,
           "nickname": "Tobit",
           "avgDmg": 582193,
-          "cv": 260.5
+          "cv": 260.5,
+          "critRate": 84.7,
+          "critDmg": 233.5,
+          "atk": 2220,
+          "em": 58,
+          "region": "Asia"
         },
         {
           "rank": 17,
           "nickname": "轲南",
           "avgDmg": 581943,
-          "cv": 268.2
+          "cv": 268.2,
+          "critRate": 85.5,
+          "critDmg": 239.7,
+          "atk": 2203,
+          "em": 16,
+          "region": null
         },
         {
           "rank": 18,
           "nickname": "せと",
           "avgDmg": 581778,
-          "cv": 265.9
+          "cv": 265.9,
+          "critRate": 77.7,
+          "critDmg": 253,
+          "atk": 2197,
+          "em": 61,
+          "region": "Asia"
         },
         {
           "rank": 19,
           "nickname": "kazoo",
           "avgDmg": 581706,
-          "cv": 274.4
+          "cv": 274.4,
+          "critRate": 87.1,
+          "critDmg": 242.9,
+          "atk": 2133,
+          "em": 40,
+          "region": "Asia"
         },
         {
           "rank": 20,
           "nickname": "Shinory",
           "avgDmg": 581082,
-          "cv": 254.2
+          "cv": 254.2,
+          "critRate": 78.1,
+          "critDmg": 240.5,
+          "atk": 2294,
+          "em": 75,
+          "region": "EU"
         },
         {
           "rank": 21,
           "nickname": "ベロ",
           "avgDmg": 580805,
-          "cv": 265.1
+          "cv": 265.1,
+          "critRate": 82,
+          "critDmg": 243.6,
+          "atk": 2133,
+          "em": 89,
+          "region": "Asia"
         },
         {
           "rank": 22,
           "nickname": "take",
           "avgDmg": 580498,
-          "cv": 277.5
+          "cv": 277.5,
+          "critRate": 79.7,
+          "critDmg": 260.7,
+          "atk": 2116,
+          "em": 21,
+          "region": "Asia"
         },
         {
           "rank": 23,
           "nickname": "Chocolatito",
           "avgDmg": 580274,
-          "cv": 275.9
+          "cv": 275.9,
+          "critRate": 80.4,
+          "critDmg": 257.6,
+          "atk": 2042,
+          "em": 79,
+          "region": "Asia"
         },
         {
           "rank": 24,
           "nickname": "七晴",
           "avgDmg": 580103,
-          "cv": 263.5
+          "cv": 263.5,
+          "critRate": 76.5,
+          "critDmg": 252.9,
+          "atk": 2155,
+          "em": 110,
+          "region": null
         },
         {
           "rank": 25,
           "nickname": "阿比盖尔",
           "avgDmg": 579919,
-          "cv": 290
+          "cv": 290,
+          "critRate": 80.1,
+          "critDmg": 272.4,
+          "atk": 2000,
+          "em": 16,
+          "region": null
         },
         {
           "rank": 26,
           "nickname": "紫色电电猫",
           "avgDmg": 579782,
-          "cv": 282.1
+          "cv": 282.1,
+          "critRate": 75.4,
+          "critDmg": 273.9,
+          "atk": 1965,
+          "em": 124,
+          "region": null
         },
         {
           "rank": 27,
           "nickname": "守月スズミ",
           "avgDmg": 577980,
-          "cv": 247.2
+          "cv": 247.2,
+          "critRate": 81.6,
+          "critDmg": 226.5,
+          "atk": 2385,
+          "em": 37,
+          "region": "Asia"
         },
         {
           "rank": 28,
           "nickname": "いであ",
           "avgDmg": 577638,
-          "cv": 257.4
+          "cv": 257.4,
+          "critRate": 75.8,
+          "critDmg": 248.3,
+          "atk": 2271,
+          "em": 63,
+          "region": "Asia"
         },
         {
           "rank": 29,
           "nickname": "守到晴来",
           "avgDmg": 577457,
-          "cv": 293
+          "cv": 293,
+          "critRate": 83.9,
+          "critDmg": 267.7,
+          "atk": 1922,
+          "em": 21,
+          "region": null
         },
         {
           "rank": 30,
           "nickname": "Ruu",
           "avgDmg": 577027,
-          "cv": 287.6
+          "cv": 287.6,
+          "critRate": 80.4,
+          "critDmg": 269.2,
+          "atk": 1971,
+          "em": 37,
+          "region": "Asia"
         },
         {
           "rank": 31,
           "nickname": "小零通",
           "avgDmg": 576763,
-          "cv": 269.7
+          "cv": 269.7,
+          "critRate": 76.2,
+          "critDmg": 259.9,
+          "atk": 2203,
+          "em": 16,
+          "region": null
         },
         {
           "rank": 32,
           "nickname": "Kimi",
           "avgDmg": 576653,
-          "cv": 279.1
+          "cv": 279.1,
+          "critRate": 80.8,
+          "critDmg": 259.9,
+          "atk": 1953,
+          "em": 105,
+          "region": "Asia"
         },
         {
           "rank": 33,
           "nickname": "Ei",
           "avgDmg": 576448,
-          "cv": 265.1
+          "cv": 265.1,
+          "critRate": 80.1,
+          "critDmg": 247.5,
+          "atk": 2215,
+          "em": 19,
+          "region": "Asia"
         },
         {
           "rank": 34,
           "nickname": "Aether",
           "avgDmg": 576273,
-          "cv": 264.3
+          "cv": 264.3,
+          "critRate": 83.9,
+          "critDmg": 239,
+          "atk": 2106,
+          "em": 86,
+          "region": "EU"
         },
         {
           "rank": 35,
           "nickname": "仓颉",
           "avgDmg": 576156,
-          "cv": 255.8
+          "cv": 255.8,
+          "critRate": 81.6,
+          "critDmg": 235.1,
+          "atk": 2149,
+          "em": 133,
+          "region": null
         },
         {
           "rank": 36,
           "nickname": "苏苏猫猫头",
           "avgDmg": 575601,
-          "cv": 270.5
+          "cv": 270.5,
+          "critRate": 85.1,
+          "critDmg": 242.8,
+          "atk": 2066,
+          "em": 63,
+          "region": null
         },
         {
           "rank": 37,
           "nickname": "ほな",
           "avgDmg": 575200,
-          "cv": 269.7
+          "cv": 269.7,
+          "critRate": 79.7,
+          "critDmg": 252.9,
+          "atk": 2139,
+          "em": 35,
+          "region": "Asia"
         },
         {
           "rank": 38,
           "nickname": "Firesnake",
           "avgDmg": 574457,
-          "cv": 281.4
+          "cv": 281.4,
+          "critRate": 84.7,
+          "critDmg": 254.5,
+          "atk": 1969,
+          "em": 49,
+          "region": "NA"
         },
         {
           "rank": 39,
           "nickname": "Maxine",
           "avgDmg": 574319,
-          "cv": 261.2
+          "cv": 261.2,
+          "critRate": 84.3,
+          "critDmg": 235.1,
+          "atk": 2095,
+          "em": 110,
+          "region": "Asia"
         },
         {
           "rank": 40,
           "nickname": "Feing",
           "avgDmg": 573646,
-          "cv": 263.5
+          "cv": 263.5,
+          "critRate": 83.5,
+          "critDmg": 239,
+          "atk": 2048,
+          "em": 126,
+          "region": "EU"
         },
         {
           "rank": 41,
           "nickname": "CyberHulk",
           "avgDmg": 573343,
-          "cv": 270.5
+          "cv": 270.5,
+          "critRate": 84.7,
+          "critDmg": 243.6,
+          "atk": 1971,
+          "em": 124,
+          "region": "NA"
         },
         {
           "rank": 42,
           "nickname": "ちゃま",
           "avgDmg": 573093,
-          "cv": 273.6
+          "cv": 273.6,
+          "critRate": 87.8,
+          "critDmg": 240.5,
+          "atk": 2110,
+          "em": 35,
+          "region": "Asia"
         },
         {
           "rank": 43,
           "nickname": "诗晴Shiharu",
           "avgDmg": 572410,
-          "cv": 286.1
+          "cv": 286.1,
+          "critRate": 75.4,
+          "critDmg": 277.8,
+          "atk": 2021,
+          "em": 23,
+          "region": null
         },
         {
           "rank": 44,
           "nickname": "日日晴",
           "avgDmg": 572325,
-          "cv": 276.8
+          "cv": 276.8,
+          "critRate": 82.4,
+          "critDmg": 254.5,
+          "atk": 1998,
+          "em": 61,
+          "region": null
         },
         {
           "rank": 45,
           "nickname": "所列哇多嘎那",
           "avgDmg": 572232,
-          "cv": 258.1
+          "cv": 258.1,
+          "critRate": 80.4,
+          "critDmg": 239.7,
+          "atk": 2087,
+          "em": 147,
+          "region": null
         },
         {
           "rank": 46,
           "nickname": "ロード",
           "avgDmg": 572192,
-          "cv": 262.8
+          "cv": 262.8,
+          "critRate": 85.1,
+          "critDmg": 235.1,
+          "atk": 2182,
+          "em": 23,
+          "region": "Asia"
         },
         {
           "rank": 47,
           "nickname": "星",
           "avgDmg": 572075,
-          "cv": 284.6
+          "cv": 284.6,
+          "critRate": 77.3,
+          "critDmg": 272.4,
+          "atk": 2048,
+          "em": 0,
+          "region": null
         },
         {
           "rank": 48,
           "nickname": "ハティ",
           "avgDmg": 571599,
-          "cv": 280.6
+          "cv": 280.6,
+          "critRate": 79.7,
+          "critDmg": 263.8,
+          "atk": 2029,
+          "em": 23,
+          "region": "Asia"
         },
         {
           "rank": 49,
           "nickname": "ShizuTempest",
           "avgDmg": 571420,
-          "cv": 263.5
+          "cv": 263.5,
+          "critRate": 80.4,
+          "critDmg": 245.2,
+          "atk": 2042,
+          "em": 133,
+          "region": "EU"
         },
         {
           "rank": 50,
           "nickname": "雷華",
           "avgDmg": 571221,
-          "cv": 265.1
+          "cv": 265.1,
+          "critRate": 85.9,
+          "critDmg": 235.8,
+          "atk": 2170,
+          "em": 21,
+          "region": "Asia"
         }
       ]
     },
@@ -13264,6 +13764,19 @@
       "rank": 1,
       "total": 170042,
       "note": "Auto-synced from akasha.cv"
+    }
+  ],
+  "buildHistory": [
+    {
+      "date": "2027-01-01",
+      "weapon": "Mistsplitter Reforged R5",
+      "artifactSet": "Thundering Fury (4pc)",
+      "critRate": 77.7,
+      "critDmg": 274.7,
+      "atk": 2072,
+      "dmgBonus": 73.6,
+      "elementalMastery": 84,
+      "avgDmg": 601043
     }
   ]
 }
