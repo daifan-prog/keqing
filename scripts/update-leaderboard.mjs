@@ -43,6 +43,7 @@ function todayIso() {
 function regionFromUid(uid) {
   if (!uid) return null;
   const prefix = String(uid).charAt(0);
+  if ("12345".includes(prefix)) return "CN";
   if (prefix === "6") return "NA";
   if (prefix === "7") return "EU";
   if (prefix === "8") return "Asia";
