@@ -105,6 +105,17 @@ const PROFILE_URL = "https://akasha.cv/profile/602489073";
 const BUILD_URL = "https://akasha.cv/profile/602489073?build=3522b7a268c3bb5c07a0d35bbda27828";
 const BOARD_URL = "https://akasha.cv/leaderboards/1000004200/tf";
 
+const REGION_COLORS = { NA: "#60a5fa", EU: "#4ade80", Asia: "#fbbf24", SAR: "#f87171" };
+const RegionBadge = ({ region }) => {
+  if (!region) return null;
+  return React.createElement("span", {
+    style: {
+      fontSize: 9, fontWeight: 700, color: "#0e0b1f", background: REGION_COLORS[region] || "#6b6289",
+      borderRadius: 3, padding: "1px 4px", letterSpacing: 0.3, lineHeight: 1, whiteSpace: "nowrap",
+    },
+  }, region);
+};
+
 // Change this to whatever PIN you want — anyone who views this page's source
 // can see it, since this is a static site with no server to keep it secret.
 // This is a friction layer against someone casually messing with your data if
@@ -851,13 +862,17 @@ function RankTracker() {
 
   // Compare a row against its state in an older snapshot
   const getRowChangesVs = (row, olderSnapshot) => {
-    if (!olderSnapshot) return { rank: false, avgDmg: false, cv: false, isNew: false };
+    if (!olderSnapshot) return { rank: false, avgDmg: false, cv: false, critRate: false, critDmg: false, atk: false, em: false, isNew: false };
     const prevRow = olderSnapshot.rows.find((r) => r.nickname === row.nickname);
-    if (!prevRow) return { rank: false, avgDmg: false, cv: false, isNew: true };
+    if (!prevRow) return { rank: false, avgDmg: false, cv: false, critRate: false, critDmg: false, atk: false, em: false, isNew: true };
     return {
       rank: prevRow.rank !== row.rank,
       avgDmg: prevRow.avgDmg !== row.avgDmg,
       cv: prevRow.cv !== row.cv,
+      critRate: prevRow.critRate !== row.critRate,
+      critDmg: prevRow.critDmg !== row.critDmg,
+      atk: prevRow.atk !== row.atk,
+      em: prevRow.em !== row.em,
       isNew: false,
     };
   };
@@ -1447,32 +1462,49 @@ function RankTracker() {
                 </div>
               )}
               <div style={styles.top20Table}>
-                <div style={styles.top20HeaderRow}>
+                <div style={{ ...styles.top20HeaderRow, minWidth: 620 }}>
                   <span style={styles.top20ColRank}>#</span>
                   <span style={styles.top20ColName}>Nickname</span>
                   <span style={styles.top20ColStat}>Avg DMG</span>
                   <span style={styles.top20ColStat}>CV</span>
+                  <span style={styles.top20ColStatSm}>CR%</span>
+                  <span style={styles.top20ColStatSm}>CD%</span>
+                  <span style={styles.top20ColStatSm}>ATK</span>
+                  <span style={styles.top20ColStatSm}>EM</span>
                 </div>
                 {top20.rows.map((row) => {
                   const changes = getRowChanges(row);
                   return (
-                    <div key={row.rank} style={styles.top20Row(row.rank === 1)}>
+                    <div key={row.rank} style={{ ...styles.top20Row(row.rank === 1), minWidth: 620 }}>
                       <span style={changes.rank ? styles.top20ColRankChanged : styles.top20ColRank}>
                         {row.rank === 1 ? <Icon.crown size={12} style={{ marginRight: 3, marginBottom: -1 }} /> : null}
                         {row.rank}
                       </span>
                       <span
-                        style={{ ...(changes.isNew ? styles.top20ColNameNew : styles.top20ColName), cursor: row.nickname ? "pointer" : "default" }}
+                        style={{ ...(changes.isNew ? styles.top20ColNameNew : styles.top20ColName), cursor: row.nickname ? "pointer" : "default", display: "flex", alignItems: "center", gap: 5 }}
                         onClick={() => row.nickname && setSelectedPlayer(row.nickname)}
                         title={row.nickname ? `View ${row.nickname}'s history` : ""}
                       >
                         {row.nickname || "—"}{changes.isNew ? " (new)" : ""}
+                        {row.region && <RegionBadge region={row.region} />}
                       </span>
                       <span style={changes.avgDmg ? styles.top20ColStatChanged : styles.top20ColStat}>
                         {row.avgDmg != null ? row.avgDmg.toLocaleString() : "—"}
                       </span>
                       <span style={changes.cv ? styles.top20ColStatChanged : styles.top20ColStat}>
                         {row.cv != null ? row.cv.toFixed(1) : "—"}
+                      </span>
+                      <span style={changes.critRate ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>
+                        {row.critRate != null ? row.critRate.toFixed(1) : "—"}
+                      </span>
+                      <span style={changes.critDmg ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>
+                        {row.critDmg != null ? row.critDmg.toFixed(1) : "—"}
+                      </span>
+                      <span style={changes.atk ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>
+                        {row.atk != null ? row.atk.toLocaleString() : "—"}
+                      </span>
+                      <span style={changes.em ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>
+                        {row.em != null ? row.em : "—"}
                       </span>
                     </div>
                   );
@@ -1515,11 +1547,15 @@ function RankTracker() {
                     </button>
                     {expandedHistoryDate === h.updatedOn && (
                       <div style={styles.top20Table}>
-                        <div style={styles.top20HeaderRow}>
+                        <div style={{ ...styles.top20HeaderRow, minWidth: 620 }}>
                           <span style={styles.top20ColRank}>#</span>
                           <span style={styles.top20ColName}>Nickname</span>
                           <span style={styles.top20ColStat}>Avg DMG</span>
                           <span style={styles.top20ColStat}>CV</span>
+                          <span style={styles.top20ColStatSm}>CR%</span>
+                          <span style={styles.top20ColStatSm}>CD%</span>
+                          <span style={styles.top20ColStatSm}>ATK</span>
+                          <span style={styles.top20ColStatSm}>EM</span>
                         </div>
                         {olderSnapshot && (
                           <div style={styles.changeLegend}>
@@ -1535,18 +1571,22 @@ function RankTracker() {
                         {h.rows.map((row) => {
                           const changes = getRowChangesVs(row, olderSnapshot);
                           return (
-                          <div key={row.rank} style={styles.top20Row(row.rank === 1)}>
+                          <div key={row.rank} style={{ ...styles.top20Row(row.rank === 1), minWidth: 620 }}>
                             <span style={changes.rank ? styles.top20ColRankChanged : styles.top20ColRank}>
                               {row.rank === 1 ? <Icon.crown size={12} style={{ marginRight: 3, marginBottom: -1 }} /> : null}
                               {row.rank}
                             </span>
                             <span
-                              style={{ ...(changes.isNew ? styles.top20ColNameNew : styles.top20ColName), cursor: row.nickname ? "pointer" : "default" }}
+                              style={{ ...(changes.isNew ? styles.top20ColNameNew : styles.top20ColName), cursor: row.nickname ? "pointer" : "default", display: "flex", alignItems: "center", gap: 5 }}
                               onClick={() => row.nickname && setSelectedPlayer(row.nickname)}
                               title={row.nickname ? `View ${row.nickname}'s history` : ""}
-                            >{row.nickname || "—"}</span>
+                            >{row.nickname || "—"}{row.region && <RegionBadge region={row.region} />}</span>
                             <span style={changes.avgDmg ? styles.top20ColStatChanged : styles.top20ColStat}>{row.avgDmg != null ? row.avgDmg.toLocaleString() : "—"}</span>
                             <span style={changes.cv ? styles.top20ColStatChanged : styles.top20ColStat}>{row.cv != null ? row.cv.toFixed(1) : "—"}</span>
+                            <span style={changes.critRate ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>{row.critRate != null ? row.critRate.toFixed(1) : "—"}</span>
+                            <span style={changes.critDmg ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>{row.critDmg != null ? row.critDmg.toFixed(1) : "—"}</span>
+                            <span style={changes.atk ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>{row.atk != null ? row.atk.toLocaleString() : "—"}</span>
+                            <span style={changes.em ? styles.top20ColStatSmChanged : styles.top20ColStatSm}>{row.em != null ? row.em : "—"}</span>
                           </div>
                           );
                         })}
@@ -1919,7 +1959,7 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
               <div style={{ width: 8, height: 8, borderRadius: 4, background: colors[i], flexShrink: 0 }} />
               <div>
                 <div style={{ fontSize: 10, color: "#6b6289", letterSpacing: 0.5 }}>#{r.rank}</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{r.nickname}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif", display: "flex", alignItems: "center", gap: 5 }}>{r.nickname} {r.region && <RegionBadge region={r.region} />}</div>
               </div>
             </div>
             <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
@@ -1949,8 +1989,9 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
           padding: 16, marginBottom: 14,
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif", display: "flex", alignItems: "center", gap: 8 }}>
               {selectedRival.nickname} — #{selectedRival.rank}
+              {selectedRival.region && <RegionBadge region={selectedRival.region} />}
             </div>
             <button
               onClick={() => setCompareMode(!compareMode)}
@@ -1969,11 +2010,11 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
             /* Rival stats only */
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
               <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#c9b6ff", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.avgDmg?.toLocaleString() || "—"}</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.avgDmg?.toLocaleString() || "—"}</div>
                 <div style={{ fontSize: 10, color: "#6b6289" }}>Avg DMG</div>
               </div>
               <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#c9b6ff", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.cv?.toFixed(1) || "—"}</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.cv?.toFixed(1) || "—"}</div>
                 <div style={{ fontSize: 10, color: "#6b6289" }}>CV</div>
               </div>
               <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
@@ -1981,6 +2022,18 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
                   {selectedRival.gap > 0 ? "+" : ""}{selectedRival.gap?.toLocaleString()}
                 </div>
                 <div style={{ fontSize: 10, color: "#6b6289" }}>DMG gap</div>
+              </div>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.critRate != null ? selectedRival.critRate.toFixed(1) + "%" : "—"}</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>Crit Rate</div>
+              </div>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.critDmg != null ? selectedRival.critDmg.toFixed(1) + "%" : "—"}</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>Crit DMG</div>
+              </div>
+              <div style={{ background: "rgba(14,11,31,0.6)", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "#e8dff6", fontFamily: "'Rajdhani',sans-serif" }}>{selectedRival.atk?.toLocaleString() || "—"}</div>
+                <div style={{ fontSize: 10, color: "#6b6289" }}>ATK</div>
               </div>
             </div>
           ) : (
@@ -1990,7 +2043,7 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 80px 60px", gap: 4, marginBottom: 6, padding: "0 4px" }}>
                 <div style={{ fontSize: 9, color: "#6b6289", letterSpacing: 0.5 }}>STAT</div>
                 <div style={{ fontSize: 9, color: "#f2c14e", letterSpacing: 0.5, textAlign: "center" }}>GH</div>
-                <div style={{ fontSize: 9, color: "#c9b6ff", letterSpacing: 0.5, textAlign: "center" }}>{selectedRival.nickname}</div>
+                <div style={{ fontSize: 9, color: "#e0e0e0", letterSpacing: 0.5, textAlign: "center" }}>{selectedRival.nickname}</div>
                 <div style={{ fontSize: 9, color: "#6b6289", letterSpacing: 0.5, textAlign: "center" }}>DIFF</div>
               </div>
               {(() => {
@@ -1999,11 +2052,10 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
                 const comparisons = [
                   compareStat("Avg DMG", me.avgDmg, selectedRival.avgDmg, ""),
                   compareStat("CV", myCv?.toFixed(1), selectedRival.cv?.toFixed(1), ""),
-                  ...(myBuild ? [
-                    compareStat("Crit Rate", myBuild.critRate, null, "%"),
-                    compareStat("Crit DMG", myBuild.critDmg, null, "%"),
-                    compareStat("ATK", myBuild.atk, null, ""),
-                  ] : []),
+                  compareStat("Crit Rate", myBuild?.critRate ?? me.critRate, selectedRival.critRate, "%"),
+                  compareStat("Crit DMG", myBuild?.critDmg ?? me.critDmg, selectedRival.critDmg, "%"),
+                  compareStat("ATK", myBuild?.atk ?? me.atk, selectedRival.atk, ""),
+                  compareStat("EM", myBuild?.elementalMastery ?? me.em, selectedRival.em, ""),
                 ];
                 return comparisons.map((c) => (
                   <div key={c.label} style={{
@@ -2014,7 +2066,7 @@ function RivalTracker({ history, myNickname, myBuild, currentTop50 }) {
                     <div style={{ fontSize: 13, fontWeight: 600, color: "#f2c14e", textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
                       {typeof c.myVal === "number" ? c.myVal.toLocaleString() : c.myVal}
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#c9b6ff", textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#e0e0e0", textAlign: "center", fontFamily: "'Rajdhani',sans-serif" }}>
                       {typeof c.theirVal === "number" ? c.theirVal.toLocaleString() : c.theirVal}
                     </div>
                     <div style={{
@@ -2397,7 +2449,7 @@ const styles = {
   }),
   top20Updated: { fontSize: 11.5, color: "#6b6289", marginBottom: 10 },
   top20EditHint: { fontSize: 12, color: "#9a90b8", marginBottom: 12, lineHeight: 1.5 },
-  top20Table: { display: "flex", flexDirection: "column" },
+  top20Table: { display: "flex", flexDirection: "column", overflowX: "auto" },
   top20HeaderRow: {
     display: "flex", alignItems: "center", gap: 10, padding: "0 6px 8px",
     fontSize: 10.5, letterSpacing: 0.5, color: "#6b6289", textTransform: "uppercase",
@@ -2425,6 +2477,11 @@ const styles = {
   top20ColStat: { width: 88, flexShrink: 0, color: "#9a90b8", fontFamily: "'JetBrains Mono',monospace", fontSize: 12.5, textAlign: "right" },
   top20ColStatChanged: {
     width: 88, flexShrink: 0, color: "#38bdf8", fontFamily: "'JetBrains Mono',monospace", fontSize: 12.5, textAlign: "right",
+    background: "rgba(56,189,248,0.15)", borderRadius: 4, padding: "1px 3px", margin: "-1px -3px",
+  },
+  top20ColStatSm: { width: 58, flexShrink: 0, color: "#9a90b8", fontFamily: "'JetBrains Mono',monospace", fontSize: 11, textAlign: "right" },
+  top20ColStatSmChanged: {
+    width: 58, flexShrink: 0, color: "#38bdf8", fontFamily: "'JetBrains Mono',monospace", fontSize: 11, textAlign: "right",
     background: "rgba(56,189,248,0.15)", borderRadius: 4, padding: "1px 3px", margin: "-1px -3px",
   },
   changeLegend: {
