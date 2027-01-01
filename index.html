@@ -673,15 +673,37 @@ function RankTracker() {
       const worstRank = ranksThisYear.length > 0 ? Math.max(...ranksThisYear) : null;
 
       // Compute longest streak at rank 1 within this year
+      // Merge consecutive rank-1 intervals so re-confirming rank 1
+      // on a later date doesn't break the streak into separate runs
       let longestStreak = 0;
+      let currentStreakStart = null;
+      let currentStreakEnd = null;
       for (const iv of intervals) {
-        if (iv.rank !== 1) continue;
         const s = Math.max(iv.start, effectiveStart);
         const e = Math.min(iv.end, yrEndIdx);
-        if (e >= s) {
-          const len = e - s + 1;
-          if (len > longestStreak) longestStreak = len;
+        if (e < s) continue; // interval doesn't overlap this year
+        if (iv.rank === 1) {
+          if (currentStreakStart === null) {
+            currentStreakStart = s;
+            currentStreakEnd = e;
+          } else {
+            // extend the current streak (consecutive rank-1 intervals)
+            currentStreakEnd = e;
+          }
+        } else {
+          // rank changed away from 1 — close the current streak
+          if (currentStreakStart !== null) {
+            const len = currentStreakEnd - currentStreakStart + 1;
+            if (len > longestStreak) longestStreak = len;
+            currentStreakStart = null;
+            currentStreakEnd = null;
+          }
         }
+      }
+      // close any trailing streak
+      if (currentStreakStart !== null) {
+        const len = currentStreakEnd - currentStreakStart + 1;
+        if (len > longestStreak) longestStreak = len;
       }
 
       // Build chart points for this year's rank history
