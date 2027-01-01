@@ -1699,16 +1699,15 @@ function RankTracker() {
                   Appeared in {playerHistory.length} snapshot{playerHistory.length !== 1 ? "s" : ""}
                   {" "}({fmtLong(playerHistory[playerHistory.length - 1].date)} — {fmtLong(playerHistory[0].date)})
                 </div>
-                <div style={{ overflowX: "auto" }}>
-                <div style={{ ...styles.playerHistoryHeader, minWidth: 520 }}>
-                  <span style={{ width: 90 }}>Date</span>
-                  <span style={{ width: 40, textAlign: "right" }}>Rank</span>
-                  <span style={{ width: 80, textAlign: "right" }}>Avg DMG</span>
-                  <span style={{ width: 50, textAlign: "right" }}>CV</span>
-                  <span style={{ width: 50, textAlign: "right" }}>CR%</span>
-                  <span style={{ width: 50, textAlign: "right" }}>CD%</span>
-                  <span style={{ width: 50, textAlign: "right" }}>ATK</span>
-                  <span style={{ width: 40, textAlign: "right" }}>EM</span>
+                <div style={styles.playerHistoryHeader}>
+                  <span style={{ flex: "0 0 100px" }}>Date</span>
+                  <span style={{ flex: "0 0 46px", textAlign: "right" }}>Rank</span>
+                  <span style={{ flex: 1, textAlign: "right" }}>Avg DMG</span>
+                  <span style={{ flex: 1, textAlign: "right" }}>CV</span>
+                  <span style={{ flex: 1, textAlign: "right" }}>CR%</span>
+                  <span style={{ flex: 1, textAlign: "right" }}>CD%</span>
+                  <span style={{ flex: 1, textAlign: "right" }}>ATK</span>
+                  <span style={{ flex: "0 0 40px", textAlign: "right" }}>EM</span>
                 </div>
                 <div style={styles.playerHistoryScroll}>
                   {playerHistory.map((entry, i) => {
@@ -1722,46 +1721,46 @@ function RankTracker() {
                     const atkChanged = prev && entry.atk !== prev.atk;
                     const emChanged = prev && entry.em !== prev.em;
                     return (
-                      <div key={entry.date} style={{ ...styles.playerHistoryRow, minWidth: 520 }}>
-                        <span style={{ width: 90, color: "#9a90b8", fontSize: 12 }}>{fmtLong(entry.date)}</span>
+                      <div key={entry.date} style={styles.playerHistoryRow}>
+                        <span style={{ flex: "0 0 100px", color: "#9a90b8", fontSize: 12 }}>{fmtLong(entry.date)}</span>
                         <span style={{
-                          width: 40, textAlign: "right", fontFamily: "'Rajdhani',sans-serif", fontWeight: 700, fontSize: 14,
+                          flex: "0 0 46px", textAlign: "right", fontFamily: "'Rajdhani',sans-serif", fontWeight: 700, fontSize: 14,
                           color: rankUp ? "#4ade80" : rankDown ? "#f87171" : "#e8e3f5",
                         }}>
                           {rankUp ? "▲" : rankDown ? "▼" : ""}{entry.rank}
                         </span>
                         <span style={{
-                          width: 80, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
+                          flex: 1, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: dmgChanged ? "#38bdf8" : "#9a90b8",
                         }}>
                           {entry.avgDmg != null ? entry.avgDmg.toLocaleString() : "—"}
                         </span>
                         <span style={{
-                          width: 50, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
+                          flex: 1, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: cvChanged ? "#38bdf8" : "#9a90b8",
                         }}>
                           {entry.cv != null ? entry.cv.toFixed(1) : "—"}
                         </span>
                         <span style={{
-                          width: 50, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                          flex: 1, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: crChanged ? "#38bdf8" : "#6b6289",
                         }}>
                           {entry.critRate != null ? entry.critRate.toFixed(1) : "—"}
                         </span>
                         <span style={{
-                          width: 50, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                          flex: 1, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: cdChanged ? "#38bdf8" : "#6b6289",
                         }}>
                           {entry.critDmg != null ? entry.critDmg.toFixed(1) : "—"}
                         </span>
                         <span style={{
-                          width: 50, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                          flex: 1, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: atkChanged ? "#38bdf8" : "#6b6289",
                         }}>
                           {entry.atk != null ? entry.atk.toLocaleString() : "—"}
                         </span>
                         <span style={{
-                          width: 40, textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                          flex: "0 0 40px", textAlign: "right", fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                           color: emChanged ? "#38bdf8" : "#6b6289",
                         }}>
                           {entry.em != null ? entry.em : "—"}
@@ -1769,7 +1768,6 @@ function RankTracker() {
                       </div>
                     );
                   })}
-                </div>
                 </div>
               </>
             )}
@@ -2618,7 +2616,7 @@ const styles = {
   },
   playerHistoryModal: {
     background: "#1a1530", border: "1px solid #2a2246", borderRadius: 16, padding: "20px 22px",
-    maxWidth: 420, width: "100%", maxHeight: "80vh", display: "flex", flexDirection: "column",
+    maxWidth: 680, width: "100%", maxHeight: "80vh", display: "flex", flexDirection: "column",
   },
   playerHistoryClose: {
     background: "none", border: "1px solid #2a2246", borderRadius: 8, color: "#9a90b8",
